@@ -78,7 +78,7 @@ fun MoreScreen() {
 			factory = RoutineViewModelFactory(db.routineDao())
 		)
 
-		var showDialog by remember { mutableStateOf(false) }
+		var showDeleteAllItemsDialog by remember { mutableStateOf(false) }
 		var dialogFor by remember { mutableStateOf(DialogType.TASK) }
 
 		// TODO: parte lógica dos botões, datastore, etc
@@ -193,7 +193,7 @@ fun MoreScreen() {
 					mainIconResId = R.drawable.ic_delete_forever,
 					name = stringResource(id = R.string.delete_all_tasks_option),
 					onClick = {
-						showDialog = true
+						showDeleteAllItemsDialog = true
 						dialogFor = DialogType.TASK
 					}
 				)
@@ -206,45 +206,66 @@ fun MoreScreen() {
 					mainIconResId = R.drawable.ic_delete_forever,
 					name = stringResource(id = R.string.delete_all_routines_option),
 					onClick = {
-						showDialog = true
+						showDeleteAllItemsDialog = true
 						dialogFor = DialogType.ROUTINE
 					}
 				)
 			}
 		}
 
-		if (showDialog) {
-			var positiveAction: () -> Unit
-			var dialogTitle: String
-			var dialogMessage: String
-
-			when (dialogFor) {
-				DialogType.TASK -> {
-					positiveAction = { taskViewModel.deleteAllTasks() }
-					dialogTitle = stringResource(R.string.delete_all_tasks_title)
-					dialogMessage = stringResource(R.string.delete_all_tasks_message)
-				}
-
-				DialogType.ROUTINE -> {
-					positiveAction = { routineViewModel.deleteAllRoutines() }
-					dialogTitle = stringResource(R.string.delete_all_routines_title)
-					dialogMessage = stringResource(R.string.delete_all_routines_message)
-				}
-			}
-
-			AlertDialogSimp(
-				title = dialogTitle,
-				positiveButtonText = stringResource(R.string.delete),
-				negativeButtonText = stringResource(R.string.cancel),
-				icon = painterResource(id = R.drawable.ic_delete_forever),
-
-				positiveButtonAction = positiveAction,
-				negativeButtonAction = { showDialog = false },
-				onDismissRequest = { showDialog = false }
-			) {
-				Text(text = dialogMessage)
-			}
+		if (showDeleteAllItemsDialog) {
+			ShowDeleteAllItemsDialog(
+				dialogFor = dialogFor,
+				taskViewModel = taskViewModel,
+				routineViewModel = routineViewModel,
+				dismissAction = { showDeleteAllItemsDialog = false }
+			)
 		}
+	}
+}
+
+@Composable
+private fun ShowDeleteAllItemsDialog(
+	dialogFor: DialogType,
+	taskViewModel: TaskViewModel,
+	routineViewModel: RoutineViewModel,
+	dismissAction: () -> Unit
+) {
+	var positiveAction: () -> Unit
+	var dialogTitle: String
+	var dialogMessage: String
+
+	when (dialogFor) {
+		DialogType.TASK -> {
+			positiveAction = {
+				taskViewModel.deleteAllTasks()
+				dismissAction()
+			}
+			dialogTitle = stringResource(R.string.delete_all_tasks_title)
+			dialogMessage = stringResource(R.string.delete_all_tasks_message)
+		}
+
+		DialogType.ROUTINE -> {
+			positiveAction = {
+				routineViewModel.deleteAllRoutines()
+				dismissAction()
+			}
+			dialogTitle = stringResource(R.string.delete_all_routines_title)
+			dialogMessage = stringResource(R.string.delete_all_routines_message)
+		}
+	}
+
+	AlertDialogSimp(
+		title = dialogTitle,
+		positiveButtonText = stringResource(R.string.delete),
+		negativeButtonText = stringResource(R.string.cancel),
+		icon = painterResource(id = R.drawable.ic_delete_forever),
+
+		positiveButtonAction = positiveAction,
+		negativeButtonAction = dismissAction,
+		onDismissRequest = dismissAction
+	) {
+		Text(text = dialogMessage)
 	}
 }
 

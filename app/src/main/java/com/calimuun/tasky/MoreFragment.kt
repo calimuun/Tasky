@@ -14,6 +14,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doOnTextChanged
@@ -23,6 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import com.calimuun.tasky.database.TaskRepository
 import com.calimuun.tasky.databinding.ChangeUsernameDialogLayoutBinding
 import com.calimuun.tasky.databinding.FragmentMoreBinding
+import com.calimuun.tasky.ui.MoreScreen
 import com.calimuun.tasky.utils.AppDataStore
 import com.calimuun.tasky.utils.Pickers
 import com.calimuun.tasky.viewmodel.RoutineViewModel
@@ -62,16 +65,17 @@ class MoreFragment : Fragment() {
 	}
 
 	override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-		_binding = FragmentMoreBinding.inflate(layoutInflater, container, false)
-		return binding.root
+		return ComposeView(requireContext()).apply {
+			setContent {
+				MaterialTheme {
+					MoreScreen()
+				}
+			}
+		}
 	}
 
-	@SuppressLint("SetTextI18n")
-	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-		super.onViewCreated(view, savedInstanceState)
+	fun onViewCreated() {
 		val dataStore = AppDataStore(requireContext())
-
-		binding.appVersion.text = getString(R.string.version) + BuildConfig.VERSION_NAME
 
 		checkAlarmPermissionGranted()
 
