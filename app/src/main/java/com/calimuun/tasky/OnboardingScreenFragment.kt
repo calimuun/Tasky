@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.calimuun.tasky.ui.OnboardingScreen
+import com.calimuun.tasky.ui.utils.TaskyTheme
 import com.calimuun.tasky.utils.AppDataStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -97,7 +98,7 @@ class OnboardingScreenFragment : Fragment() {
 
 		return ComposeView(requireContext()).apply {
 			setContent {
-				MaterialTheme { // TODO: verificar se precisa criar tema novo
+				TaskyTheme {
 					OnboardingScreen(
 						onOnboardingFinish = onOnboardingFinish,
 						onRequestNotificationPermission = onRequestNotificationPermission,

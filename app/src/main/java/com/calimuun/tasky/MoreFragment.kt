@@ -26,6 +26,7 @@ import com.calimuun.tasky.database.TaskRepository
 import com.calimuun.tasky.databinding.ChangeUsernameDialogLayoutBinding
 import com.calimuun.tasky.databinding.FragmentMoreBinding
 import com.calimuun.tasky.ui.MoreScreen
+import com.calimuun.tasky.ui.utils.TaskyTheme
 import com.calimuun.tasky.utils.AppDataStore
 import com.calimuun.tasky.utils.Pickers
 import com.calimuun.tasky.viewmodel.RoutineViewModel
@@ -67,7 +68,7 @@ class MoreFragment : Fragment() {
 	override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
 		return ComposeView(requireContext()).apply {
 			setContent {
-				MaterialTheme {
+				TaskyTheme {
 					MoreScreen()
 				}
 			}
