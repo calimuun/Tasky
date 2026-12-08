@@ -10,16 +10,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -42,6 +48,8 @@ import com.calimuun.tasky.viewmodel.RoutineViewModel
 import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
 import com.calimuun.tasky.viewmodel.TaskViewModel
 import com.calimuun.tasky.viewmodel.TaskViewModelFactory
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private enum class DialogType { TASK, ROUTINE }
 
@@ -59,8 +67,7 @@ fun MoreScreen() {
 		val context = LocalContext.current
 		val app = context.applicationContext as App
 		val db = app.database
-		val coroutineScope = rememberCoroutineScope()
-		val dataStore = AppDataStore(context)
+		val dataStore = remember { AppDataStore(context) }
 
 		val taskViewModel: TaskViewModel = viewModel(
 			factory = TaskViewModelFactory(
@@ -80,61 +87,11 @@ fun MoreScreen() {
 		var showDeleteAllItemsDialog by remember { mutableStateOf(false) }
 		var dialogFor by remember { mutableStateOf(DialogType.TASK) }
 
+		var showChangeUsernameDialog by remember { mutableStateOf(false) }
+
 		// TODO: parte lógica dos botões, datastore, etc
 
-		Card(
-			modifier = Modifier
-				.fillMaxWidth()
-				.padding(bottom = 10.dp),
-			colors = CardDefaults.cardColors(
-				containerColor = MaterialTheme.colorScheme.surfaceContainer
-			),
-			border = null
-		) {
-			Row(
-				modifier = Modifier
-					.fillMaxWidth()
-					.padding(10.dp)
-			) {
-				Image(
-					painter = painterResource(id = R.drawable.notification_icon),
-					contentDescription = null,
-					colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.inverseOnSurface),
-					modifier = Modifier
-						.width(90.dp)
-						.height(70.dp)
-						.padding(end = 20.dp)
-						.background(
-							color = MaterialTheme.colorScheme.onSurface,
-							shape = CircleShape
-						)
-						.padding(10.dp)
-				)
-
-				Column() {
-					Text(
-						text = stringResource(R.string.app_name),
-						style = MaterialTheme.typography.titleLarge,
-						fontWeight = FontWeight.Bold,
-						color = MaterialTheme.colorScheme.onSurface,
-						modifier = Modifier.padding(bottom = 2.dp)
-					)
-
-					Text(
-						text = stringResource(R.string.app_description),
-						style = MaterialTheme.typography.bodyMedium,
-						color = MaterialTheme.colorScheme.onSurface,
-						modifier = Modifier.padding(bottom = 1.dp)
-					)
-
-					Text(
-						text = stringResource(R.string.version, BuildConfig.VERSION_NAME),
-						style = MaterialTheme.typography.bodySmall,
-						color = MaterialTheme.colorScheme.onSurface
-					)
-				}
-			}
-		}
+		Header()
 
 		Card(
 			modifier = Modifier.fillMaxWidth(),
@@ -159,7 +116,7 @@ fun MoreScreen() {
 					mainIconResId = R.drawable.ic_person,
 					name = stringResource(id = R.string.change_username_option),
 					hasAsideIcon = true,
-					onClick = {}
+					onClick = { showChangeUsernameDialog = true }
 				)
 
 				HorizontalDivider(
@@ -220,6 +177,70 @@ fun MoreScreen() {
 				dismissAction = { showDeleteAllItemsDialog = false }
 			)
 		}
+
+		if (showChangeUsernameDialog) {
+			ShowChangeUsernameDialog(
+				dataStore,
+				dismissAction = { showChangeUsernameDialog = false }
+			)
+		}
+	}
+}
+
+@Composable
+private fun Header() {
+	Card(
+		modifier = Modifier
+			.fillMaxWidth()
+			.padding(bottom = 10.dp),
+		colors = CardDefaults.cardColors(
+			containerColor = MaterialTheme.colorScheme.surfaceContainer
+		),
+		border = null
+	) {
+		Row(
+			modifier = Modifier
+				.fillMaxWidth()
+				.padding(10.dp)
+		) {
+			Image(
+				painter = painterResource(id = R.drawable.notification_icon),
+				contentDescription = null,
+				colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.inverseOnSurface),
+				modifier = Modifier
+					.width(90.dp)
+					.height(70.dp)
+					.padding(end = 20.dp)
+					.background(
+						color = MaterialTheme.colorScheme.onSurface,
+						shape = CircleShape
+					)
+					.padding(10.dp)
+			)
+
+			Column() {
+				Text(
+					text = stringResource(R.string.app_name),
+					style = MaterialTheme.typography.titleLarge,
+					fontWeight = FontWeight.Bold,
+					color = MaterialTheme.colorScheme.onSurface,
+					modifier = Modifier.padding(bottom = 2.dp)
+				)
+
+				Text(
+					text = stringResource(R.string.app_description),
+					style = MaterialTheme.typography.bodyMedium,
+					color = MaterialTheme.colorScheme.onSurface,
+					modifier = Modifier.padding(bottom = 1.dp)
+				)
+
+				Text(
+					text = stringResource(R.string.version, BuildConfig.VERSION_NAME),
+					style = MaterialTheme.typography.bodySmall,
+					color = MaterialTheme.colorScheme.onSurface
+				)
+			}
+		}
 	}
 }
 
@@ -265,6 +286,62 @@ private fun ShowDeleteAllItemsDialog(
 		onDismissRequest = dismissAction
 	) {
 		Text(text = dialogMessage)
+	}
+}
+
+@Composable
+private fun ShowChangeUsernameDialog(
+	dataStore: AppDataStore,
+	dismissAction: () -> Unit
+) {
+	val coroutineScope = rememberCoroutineScope()
+	val usernameOnDataStore by dataStore.getUsername().collectAsState(
+		initial = ""
+	)
+	val usernameState = rememberTextFieldState()
+
+	LaunchedEffect(usernameOnDataStore) {
+		if (usernameOnDataStore.isNotEmpty() && usernameState.text.isEmpty()) {
+			usernameState.setTextAndPlaceCursorAtEnd(usernameOnDataStore)
+		}
+	}
+
+	val isError = usernameState.text.isBlank()
+
+	val positiveAction = {
+		if (!isError) {
+			coroutineScope.launch {
+				dataStore.setUsername(usernameState.text.toString())
+				dismissAction()
+			}
+		}
+	}
+
+	TaskyDialogPopup(
+        title = stringResource(R.string.change_username_option),
+        icon = painterResource(id = R.drawable.ic_person),
+        positiveButtonText = stringResource(R.string.change),
+		isPositiveButtonEnabled = !isError,
+        positiveButtonAction = positiveAction,
+        negativeButtonText = stringResource(R.string.cancel),
+        negativeButtonAction = dismissAction,
+        onDismissRequest = dismissAction
+    ) {
+		TextField(
+			modifier = Modifier.fillMaxWidth(),
+			state = usernameState,
+			isError = isError,
+			supportingText = {
+				if (isError) {
+					Text(
+						text = stringResource(R.string.required_input_error),
+						color = MaterialTheme.colorScheme.error
+					)
+				} else {
+					Text(stringResource(R.string.required_input))
+				}
+			}
+		)
 	}
 }
 

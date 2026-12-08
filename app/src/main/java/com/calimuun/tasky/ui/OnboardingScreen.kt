@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,7 +55,7 @@ fun OnboardingScreen(
 	onRequestNotificationPermission: () -> Unit
 ) {
 	val pagerState = rememberPagerState(pageCount = { 6 })
-	var username by remember { mutableStateOf("") }
+	val username = rememberTextFieldState()
 	val coroutineScope = rememberCoroutineScope()
 
 	Column(
@@ -96,8 +98,7 @@ fun OnboardingScreen(
 				)
 
 				4 -> FinalOnboardingPage(
-					onOnboardingFinish = { onOnboardingFinish(username) },
-					onUsernameChange = { username = it },
+					onOnboardingFinish = { onOnboardingFinish(username.text.toString()) },
 					username = username
 				)
 			}
@@ -224,8 +225,7 @@ fun PermissionOnboardingPage(
 @Composable
 fun FinalOnboardingPage(
 	onOnboardingFinish: () -> Unit,
-	onUsernameChange: (String) -> Unit,
-	username: String
+	username: TextFieldState
 ) {
 	Column(
 		modifier = Modifier.fillMaxSize(),
@@ -240,8 +240,7 @@ fun FinalOnboardingPage(
 		)
 
 		TextField(
-			value = username,
-			onValueChange = onUsernameChange,
+			state = username,
 			placeholder = { Text(text = stringResource(R.string.onboard_last_page_input_hint)) },
 			modifier = Modifier.fillMaxWidth()
 		)

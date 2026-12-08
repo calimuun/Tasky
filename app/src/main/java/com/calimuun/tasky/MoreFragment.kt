@@ -23,7 +23,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.calimuun.tasky.database.TaskRepository
-import com.calimuun.tasky.databinding.ChangeUsernameDialogLayoutBinding
 import com.calimuun.tasky.databinding.FragmentMoreBinding
 import com.calimuun.tasky.ui.MoreScreen
 import com.calimuun.tasky.ui.utils.TaskyTheme
@@ -90,51 +89,6 @@ class MoreFragment : Fragment() {
 				.replace(R.id.fragment_container, TaskCompletedFragment())
 				.addToBackStack(null)
 				.commit()
-		}
-
-		binding.changeUsername.setOnClickListener {
-			lifecycleScope.launch {
-				val dialogBinding = ChangeUsernameDialogLayoutBinding.inflate(layoutInflater)
-
-				val dialog = MaterialAlertDialogBuilder(requireContext())
-					.setView(dialogBinding.root)
-					.create()
-
-				dialogBinding.usernameInput.setText(dataStore.getUsername().first())
-
-				dialogBinding.usernameInput.doOnTextChanged { _, _, _, _ ->
-					if (dialogBinding.usernameInput.text.isNullOrEmpty()) {
-						dialogBinding.usernameInputLayout.error =
-							getString(R.string.required_input_error)
-						dialogBinding.changeButton.isEnabled = false
-					} else {
-						dialogBinding.usernameInputLayout.error = null
-						dialogBinding.changeButton.isEnabled = true
-					}
-				}
-
-				dialogBinding.changeButton.setOnClickListener {
-					if (dialogBinding.usernameInput.text.isNullOrEmpty()) {
-						dialogBinding.usernameInputLayout.error =
-							getString(R.string.required_input_error)
-						dialogBinding.changeButton.isEnabled = false
-						return@setOnClickListener
-					}
-
-					lifecycleScope.launch {
-						dataStore.setUsername(dialogBinding.usernameInput.text.toString())
-						(activity as MainActivity).changeUsernameFromGreeting(dialogBinding.usernameInput.text.toString())
-					}
-					dialog.dismiss()
-
-				}
-
-				dialogBinding.cancelButton.setOnClickListener {
-					dialog.dismiss()
-				}
-
-				dialog.show()
-			}
 		}
 
 		binding.changeNotificationTime.setOnClickListener {
