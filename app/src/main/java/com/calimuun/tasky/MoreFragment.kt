@@ -47,16 +47,6 @@ class MoreFragment : Fragment() {
 	private var _binding: FragmentMoreBinding? = null
 	private val binding get() = _binding!!
 
-	private var requestAlarm: Boolean = false
-
-	// launches the permission request and receives the result of the request
-	private val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-		if (isGranted) {
-			if (requestAlarm) requestAlarmPermission()
-			else binding.receiveNotifications.visibility = View.GONE
-		}
-	}
-
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 
@@ -75,88 +65,12 @@ class MoreFragment : Fragment() {
 	}
 
 	fun onViewCreated() {
-		val dataStore = AppDataStore(requireContext())
-
-		checkAlarmPermissionGranted()
-
-		if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED || requestAlarm) {
-			binding.receiveNotifications.visibility = View.VISIBLE
-		}
-
 		binding.seeCompletedTasks.setOnClickListener {
 			parentFragmentManager.beginTransaction()
 				.setReorderingAllowed(true)
 				.replace(R.id.fragment_container, TaskCompletedFragment())
 				.addToBackStack(null)
 				.commit()
-		}
-
-		binding.changeNotificationTime.setOnClickListener {
-			lifecycleScope.launch {
-				Pickers.showTimePicker(this@MoreFragment, LocalTime.parse(dataStore.getDefaultAlarmTime().first())) { time ->
-					lifecycleScope.launch {
-						dataStore.setDefaultAlarmTime(time.toString())
-					}
-				}
-			}
-		}
-
-		binding.receiveNotifications.setOnClickListener {
-			val hasNotificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-				ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-			} else {
-				true
-			}
-
-			checkAlarmPermissionGranted()
-
-			when {
-				!hasNotificationPermission -> {
-					if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.POST_NOTIFICATIONS)) {
-						showPermissionRequestExplanationDialog()
-					} else {
-						requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-					}
-				}
-
-				requestAlarm -> {
-					requestAlarmPermission()
-				}
-
-				else -> {
-					binding.receiveNotifications.visibility = View.GONE
-				}
-			}
-		}
-	}
-
-	private fun checkAlarmPermissionGranted() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-			val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
-			requestAlarm = !alarmManager.canScheduleExactAlarms()
-		} else {
-			 requestAlarm = false
-		}
-	}
-
-	private fun showPermissionRequestExplanationDialog() {
-		AlertDialog.Builder(requireActivity())
-			.setTitle(getString(R.string.notifications_permission))
-			.setMessage(getString(R.string.notifications_permission_rationale))
-			.setPositiveButton(getString(R.string.notifications_permission_rationale_positive)) { _, _ ->
-				requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-			}
-			.setNegativeButton(getString(R.string.notifications_permission_rationale_negative)) { _, _ -> }
-			.show()
-	}
-
-	// "Schedule Exact Alarm" it's not request by an overlay like other permissions, so we need to redirect the user to settings to manually allow
-	private fun requestAlarmPermission() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-			val intent = Intent().apply {
-				action = Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
-			}
-			startActivity(intent)
 		}
 	}
 

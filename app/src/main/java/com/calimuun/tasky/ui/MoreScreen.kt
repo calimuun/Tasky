@@ -1,5 +1,11 @@
 package com.calimuun.tasky.ui
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -38,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.calimuun.tasky.App
 import com.calimuun.tasky.BuildConfig
@@ -52,13 +59,22 @@ import com.calimuun.tasky.viewmodel.RoutineViewModel
 import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
 import com.calimuun.tasky.viewmodel.TaskViewModel
 import com.calimuun.tasky.viewmodel.TaskViewModelFactory
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalTime
+import android.app.AlarmManager
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.core.app.ActivityCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 private enum class DialogType { TASK, ROUTINE }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreScreen() {
 	Column(
@@ -71,8 +87,7 @@ fun MoreScreen() {
 			)
 	) {
 		val context = LocalContext.current
-		val app = context.applicationContext as App
-		val db = app.database
+		val db = (context.applicationContext as App).database
 		val dataStore = remember { AppDataStore(context) }
 
 		val taskViewModel: TaskViewModel = viewModel(
@@ -90,6 +105,54 @@ fun MoreScreen() {
 			factory = RoutineViewModelFactory(db.routineDao())
 		)
 
+		val lifecycleOwner = LocalLifecycleOwner.current
+		var permissionCheckTrigger by remember { mutableIntStateOf(0) }
+
+		DisposableEffect(lifecycleOwner) {
+			val observer = LifecycleEventObserver { _, event ->
+				if (event == Lifecycle.Event.ON_RESUME) {
+					permissionCheckTrigger++
+				}
+			}
+			lifecycleOwner.lifecycle.addObserver(observer)
+			onDispose {
+				lifecycleOwner.lifecycle.removeObserver(observer)
+			}
+		}
+
+		val showReceiveNotificationsOption = remember(permissionCheckTrigger) {
+			!hasNotificationPermission(context) || needsAlarmPermission(context)
+		}
+
+		var showPermissionRationaleDialog by remember { mutableStateOf(false) }
+
+		// launches the permission request and receives the result of the request
+		val notificationPermissionLauncher = rememberLauncherForActivityResult(
+			contract = ActivityResultContracts.RequestPermission()
+		) { isGranted ->
+			if (isGranted) {
+				if (needsAlarmPermission(context)) {
+					openExactAlarmSettings(context)
+				}
+			}
+		}
+
+		val onReceiveNotificationsClick = {
+			val hasNotificationPermission = hasNotificationPermission(context)
+			val needsAlarm = needsAlarmPermission(context)
+
+			if (!hasNotificationPermission) {
+				val activity = context as? Activity
+				if (activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)) {
+					showPermissionRationaleDialog = true
+				} else {
+					notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+				}
+			} else if (needsAlarm) {
+				openExactAlarmSettings(context)
+			}
+		}
+
 		var showDeleteAllItemsDialog by remember { mutableStateOf(false) }
 		var dialogFor by remember { mutableStateOf(DialogType.TASK) }
 
@@ -97,7 +160,7 @@ fun MoreScreen() {
 
 		var showChangeDefaultNotificationTimeDialog by remember { mutableStateOf(false) }
 
-		// TODO: parte lógica dos botões, datastore, etc
+		// TODO: parte lógica dos botões, etc
 
 		Header()
 
@@ -142,16 +205,18 @@ fun MoreScreen() {
 					color = MaterialTheme.colorScheme.surface
 				)
 
-				OptionRow(
-					mainIconResId = R.drawable.ic_notifications,
-					name = stringResource(id = R.string.receive_notifications_option),
-					hasAsideIcon = true,
-					onClick = {}
-				)
+				if (showReceiveNotificationsOption) {
+					OptionRow(
+						mainIconResId = R.drawable.ic_notifications,
+						name = stringResource(id = R.string.receive_notifications_option),
+						hasAsideIcon = true,
+						onClick = onReceiveNotificationsClick
+					)
 
-				HorizontalDivider(
-					color = MaterialTheme.colorScheme.surface,
-				)
+					HorizontalDivider(
+						color = MaterialTheme.colorScheme.surface,
+					)
+				}
 
 				OptionRow(
 					mainIconResId = R.drawable.ic_delete_forever,
@@ -203,6 +268,25 @@ fun MoreScreen() {
 				dismissAction = dismissAction
 			)
 		}
+
+		if (showPermissionRationaleDialog) {
+			TaskyDialogPopup(
+				title = stringResource(R.string.notifications_permission),
+				icon = painterResource(id = R.drawable.ic_notifications),
+				positiveButtonText = stringResource(R.string.notifications_permission_rationale_positive),
+				positiveButtonAction = {
+					showPermissionRationaleDialog = false
+					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+						notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+					}
+				},
+				negativeButtonText = stringResource(R.string.notifications_permission_rationale_negative),
+				negativeButtonAction = { showPermissionRationaleDialog = false },
+				onDismissRequest = { showPermissionRationaleDialog = false }
+			) {
+				Text(text = stringResource(R.string.notifications_permission_rationale))
+			}
+		}
 	}
 }
 
@@ -237,7 +321,7 @@ private fun Header() {
 					.padding(10.dp)
 			)
 
-			Column() {
+			Column {
 				Text(
 					text = stringResource(R.string.app_name),
 					style = MaterialTheme.typography.titleLarge,
@@ -396,6 +480,30 @@ private fun ShowChangeNotificationTimeDialog(
 			onDismiss = dismissAction,
 			initialTime = initialTime
 		)
+	}
+}
+
+private fun hasNotificationPermission(context: Context): Boolean {
+	return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+			(ContextCompat.checkSelfPermission(
+        context,Manifest.permission.POST_NOTIFICATIONS
+    ) == PackageManager.PERMISSION_GRANTED)
+}
+
+private fun needsAlarmPermission(context: Context): Boolean {
+	return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+		val alarmManager = context.getSystemService(AlarmManager::class.java)
+		alarmManager != null && !alarmManager.canScheduleExactAlarms()
+	} else {
+		false
+	}
+}
+
+// "Schedule Exact Alarm" it's not request by an overlay like other permissions, so we need to redirect the user to settings to manually allow
+private fun openExactAlarmSettings(context: Context) {
+	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+		val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+		context.startActivity(intent)
 	}
 }
 
