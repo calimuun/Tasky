@@ -46,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.calimuun.tasky.R
 import com.calimuun.tasky.ui.utils.OptionRow
+import com.calimuun.tasky.ui.utils.TaskyTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -54,7 +55,7 @@ fun OnboardingScreen(
 	onRequestAlarmPermission: () -> Unit,
 	onRequestNotificationPermission: () -> Unit
 ) {
-	val pagerState = rememberPagerState(pageCount = { 6 })
+	val pagerState = rememberPagerState(pageCount = { 5 })
 	val username = rememberTextFieldState()
 	val coroutineScope = rememberCoroutineScope()
 
@@ -260,7 +261,7 @@ fun FinalOnboardingPage(
 )
 @Composable
 fun PreviewOnboarding() {
-	MaterialTheme() {
+	TaskyTheme {
 		OnboardingScreen(
 			onOnboardingFinish = {},
 			onRequestNotificationPermission = {},

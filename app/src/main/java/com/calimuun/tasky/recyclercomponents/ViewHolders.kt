@@ -117,36 +117,4 @@ class ViewHolders(private val binding: TaskLayoutBinding): RecyclerView.ViewHold
 			onClick(routine)
 		}
 	}
-
-	fun bindCompletedTask(task: TaskCompletedEntity, onCheckedChange: (TaskCompletedEntity) -> Unit) {
-		var dateText = ""
-		binding.itemName.text = task.title
-
-		if (!task.description.isNullOrBlank()) {
-			binding.itemDescription.text = task.description
-		} else {
-			binding.itemDescription.visibility = View.GONE
-		}
-
-		if (task.date != null) {
-			dateText += task.date.format(dateFormatter)
-		}
-
-		if (task.time != null) {
-			dateText += " " + task.time.format(timeFormatter)
-			dateText = dateText.trim()
-		}
-
-		if (dateText != "") {
-			binding.itemDate.text = dateText
-		} else {
-			binding.itemDate.visibility = View.GONE
-		}
-
-		binding.radioButton.isChecked = true
-
-		binding.radioButton.setOnCheckedChangeListener { _, _ ->
-			onCheckedChange(task)
-		}
-	}
 }
