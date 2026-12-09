@@ -1,12 +1,10 @@
 package com.calimuun.tasky.ui
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -26,7 +24,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -76,7 +72,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 private enum class DialogType { TASK, ROUTINE }
 
 @Composable
-fun MoreScreen() {
+fun MoreScreen(
+	goToCompletedTasksFragment: () -> Unit
+) {
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
@@ -160,8 +158,6 @@ fun MoreScreen() {
 
 		var showChangeDefaultNotificationTimeDialog by remember { mutableStateOf(false) }
 
-		// TODO: parte lógica dos botões, etc
-
 		Header()
 
 		Card(
@@ -176,7 +172,7 @@ fun MoreScreen() {
 					mainIconResId = R.drawable.ic_done,
 					name = stringResource(id = R.string.completed_tasks_option),
 					hasAsideIcon = true,
-					onClick = {}
+					onClick = goToCompletedTasksFragment
 				)
 
 				HorizontalDivider(
@@ -513,6 +509,6 @@ private fun openExactAlarmSettings(context: Context) {
 @Composable
 fun PreviewMoreScreen() {
 	TaskyTheme {
-		MoreScreen()
+		MoreScreen {}
 	}
 }
