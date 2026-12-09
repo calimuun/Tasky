@@ -1,5 +1,6 @@
 package com.calimuun.tasky.ui
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,12 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,6 +46,7 @@ import com.calimuun.tasky.database.TaskRepository
 import com.calimuun.tasky.ui.utils.OptionRow
 import com.calimuun.tasky.ui.utils.TaskyDialogPopup
 import com.calimuun.tasky.ui.utils.TaskyTheme
+import com.calimuun.tasky.ui.utils.TimeDatePicker
 import com.calimuun.tasky.utils.AppDataStore
 import com.calimuun.tasky.viewmodel.RoutineViewModel
 import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
@@ -50,9 +54,11 @@ import com.calimuun.tasky.viewmodel.TaskViewModel
 import com.calimuun.tasky.viewmodel.TaskViewModelFactory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.LocalTime
 
 private enum class DialogType { TASK, ROUTINE }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreScreen() {
 	Column(
@@ -88,6 +94,8 @@ fun MoreScreen() {
 		var dialogFor by remember { mutableStateOf(DialogType.TASK) }
 
 		var showChangeUsernameDialog by remember { mutableStateOf(false) }
+
+		var showChangeDefaultNotificationTimeDialog by remember { mutableStateOf(false) }
 
 		// TODO: parte lógica dos botões, datastore, etc
 
@@ -127,7 +135,7 @@ fun MoreScreen() {
 					mainIconResId = R.drawable.ic_clock,
 					name = stringResource(id = R.string.change_default_notification_time_option),
 					hasAsideIcon = true,
-					onClick = {}
+					onClick = { showChangeDefaultNotificationTimeDialog = true }
 				)
 
 				HorizontalDivider(
@@ -180,8 +188,19 @@ fun MoreScreen() {
 
 		if (showChangeUsernameDialog) {
 			ShowChangeUsernameDialog(
-				dataStore,
+				dataStore = dataStore,
 				dismissAction = { showChangeUsernameDialog = false }
+			)
+		}
+		
+		if (showChangeDefaultNotificationTimeDialog) {
+			val dismissAction = {
+				showChangeDefaultNotificationTimeDialog = false
+			}
+
+			ShowChangeNotificationTimeDialog(
+				dataStore = dataStore,
+				dismissAction = dismissAction
 			)
 		}
 	}
@@ -341,6 +360,41 @@ private fun ShowChangeUsernameDialog(
 					Text(stringResource(R.string.required_input))
 				}
 			}
+		)
+	}
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShowChangeNotificationTimeDialog(
+	dataStore: AppDataStore,
+	dismissAction: () -> Unit
+) {
+	val coroutineScope = rememberCoroutineScope()
+	val timeOnDataStore by dataStore.getDefaultAlarmTime().collectAsState(
+		initial = null
+	)
+
+	if (timeOnDataStore != null) {
+		val initialTime = remember(timeOnDataStore) {
+			try {
+				LocalTime.parse(timeOnDataStore)
+			} catch (_: Exception) {
+				LocalTime.of(9, 0)
+			}
+		}
+
+		TimeDatePicker.TimePicker(
+			onConfirm = { state ->
+				val selectedTime = LocalTime.of(state.hour, state.minute).toString()
+
+				coroutineScope.launch {
+					dataStore.setDefaultAlarmTime(selectedTime)
+					dismissAction()
+				}
+			},
+			onDismiss = dismissAction,
+			initialTime = initialTime
 		)
 	}
 }

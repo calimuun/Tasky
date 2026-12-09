@@ -64,4 +64,7 @@
 	<string name="onboard_2_description">All your tasks in one place!</string>
 	<string name="onboard_3_title">Create routines</string>
 	<string name="onboard_3_description">Create diary routines and manage them!</string>
+    <string name="confirm">Confirm</string>
+    <string name="time_picker_switch_keyboard">Switch to text input mode</string>
+	<string name="time_picker_switch_clock">Switch to clock mode</string>
 </resources>

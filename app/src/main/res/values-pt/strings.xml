@@ -61,4 +61,7 @@
 	<string name="onboard_2_description">Todas as suas tarefas em um só lugar!</string>
 	<string name="onboard_3_title">Crie rotinas</string>
 	<string name="onboard_3_description">Crie rotinas diárias e as gerencie!</string>
+    <string name="confirm">Confirmar</string>
+    <string name="time_picker_switch_keyboard">Alternar para entrada por teclado</string>
+	<string name="time_picker_switch_clock">Alternar para mostrador de relógio</string>
 </resources>

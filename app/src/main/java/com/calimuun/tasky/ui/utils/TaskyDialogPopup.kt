@@ -69,7 +69,7 @@ fun TaskyDialogPopup(
 					color = MaterialTheme.colorScheme.onSurface,
 					modifier = Modifier
 						.padding(
-							top = 20.dp,
+							top = if (icon != null) 20.dp else 0.dp,
 							bottom = 16.dp
 						)
 				)
@@ -81,7 +81,7 @@ fun TaskyDialogPopup(
 					modifier = Modifier
 						.fillMaxWidth()
 						.padding(
-							top = 24.dp
+							top = 16.dp
 						),
 					enabled = isPositiveButtonEnabled
 				) {
