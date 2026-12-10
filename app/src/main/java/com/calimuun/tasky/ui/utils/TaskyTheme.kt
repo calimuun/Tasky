@@ -12,21 +12,21 @@ import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun TaskyTheme(
-    useDarkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
+	useDarkTheme: Boolean = isSystemInDarkTheme(),
+	content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    val colors = when {
-        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) -> {
-            if (useDarkTheme) dynamicDarkColorScheme(context)
-            else dynamicLightColorScheme(context)
-        }
-        useDarkTheme -> darkColorScheme()
-        else -> lightColorScheme()
-    }
+	val context = LocalContext.current
+	val colors = when {
+		(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) -> {
+			if (useDarkTheme) dynamicDarkColorScheme(context)
+			else dynamicLightColorScheme(context)
+		}
+		useDarkTheme -> darkColorScheme()
+		else -> lightColorScheme()
+	}
 
-    MaterialTheme(
-        colorScheme = colors,
-        content = content
-    )
+	MaterialTheme(
+		colorScheme = colors,
+		content = content
+	)
 }

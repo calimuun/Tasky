@@ -19,36 +19,36 @@ import com.calimuun.tasky.R
 
 @Composable
 fun EmptyWarning(
-    text: String,
-    subtitle: String? = null
+	text: String,
+	subtitle: String? = null
 ) {
-    Column (
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_all_things_completed),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(
-                MaterialTheme.colorScheme.surfaceVariant
-            ),
-            modifier = Modifier.size(120.dp)
-        )
+	Column (
+		modifier = Modifier.fillMaxSize(),
+		verticalArrangement = Arrangement.Center,
+		horizontalAlignment = Alignment.CenterHorizontally
+	) {
+		Image(
+			painter = painterResource(R.drawable.ic_all_things_completed),
+			contentDescription = null,
+			colorFilter = ColorFilter.tint(
+				MaterialTheme.colorScheme.surfaceVariant
+			),
+			modifier = Modifier.size(120.dp)
+		)
 
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier.padding(top = 16.dp)
-        )
+		Text(
+			text = text,
+			style = MaterialTheme.typography.titleMedium,
+			color = MaterialTheme.colorScheme.surfaceVariant,
+			modifier = Modifier.padding(top = 16.dp)
+		)
 
-        if (!subtitle.isNullOrEmpty()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.surfaceVariant
-            )
-        }
-    }
+		if (!subtitle.isNullOrEmpty()) {
+			Text(
+				text = subtitle,
+				style = MaterialTheme.typography.bodyMedium,
+				color = MaterialTheme.colorScheme.surfaceVariant
+			)
+		}
+	}
 }

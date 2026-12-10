@@ -27,50 +27,50 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun TaskCompletedScreen(
-    viewModel: TaskCompletedViewModel = run {
-        val db = (LocalContext.current.applicationContext as App).database
-        val repository = TaskRepository(db, db.taskDao(), db.taskCompletedDao())
-        viewModel(
-            factory = TaskCompletedViewModelFactory(
-                db.taskCompletedDao(),
-                repository
-            )
-        )
-    }
+	viewModel: TaskCompletedViewModel = run {
+		val db = (LocalContext.current.applicationContext as App).database
+		val repository = TaskRepository(db, db.taskDao(), db.taskCompletedDao())
+		viewModel(
+			factory = TaskCompletedViewModelFactory(
+				db.taskCompletedDao(),
+				repository
+			)
+		)
+	}
 ) {
-    val completedTasks by viewModel.allCompletedTasks.collectAsState()
+	val completedTasks by viewModel.allCompletedTasks.collectAsState()
 
-    if (completedTasks.isEmpty()) {
-        EmptyWarning(
-            text = stringResource(R.string.no_completed_tasks)
-        )
-    } else {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(
-                items = completedTasks,
-                key = { it.id }
-            ) { task ->
-                val dateText = remember(task.date, task.time) {
-                    formatTaskDateTime(task.date, task.time)
-                }
+	if (completedTasks.isEmpty()) {
+		EmptyWarning(
+			text = stringResource(R.string.no_completed_tasks)
+		)
+	} else {
+		LazyColumn(
+			modifier = Modifier
+				.fillMaxSize()
+				.background(MaterialTheme.colorScheme.background)
+				.padding(horizontal = 10.dp),
+			verticalArrangement = Arrangement.spacedBy(10.dp)
+		) {
+			items(
+				items = completedTasks,
+				key = { it.id }
+			) { task ->
+				val dateText = remember(task.date, task.time) {
+					formatTaskDateTime(task.date, task.time)
+				}
 
-                TaskRoutineCard(
-                    title = task.title,
-                    description = task.description,
-                    date = dateText,
-                    isChecked = true,
-                    onClick = {},
-                    onCheckedChange = {
-                        viewModel.uncompleteTask(task)
-                    }
-                )
-            }
-        }
-    }
+				TaskRoutineCard(
+					title = task.title,
+					description = task.description,
+					date = dateText,
+					isChecked = true,
+					onClick = {},
+					onCheckedChange = {
+						viewModel.uncompleteTask(task)
+					}
+				)
+			}
+		}
+	}
 }

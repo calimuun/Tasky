@@ -26,82 +26,82 @@ import com.calimuun.tasky.ui.utils.TaskyTheme
 
 @Composable
 fun TaskRoutineCard(
-    title: String,
-    description: String?,
-    date: String?,
-    isChecked: Boolean = false,
-    onClick: () -> Unit,
-    onCheckedChange: () -> Unit
+	title: String,
+	description: String?,
+	date: String?,
+	isChecked: Boolean = false,
+	onClick: () -> Unit,
+	onCheckedChange: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .clickable(
-                    onClick = onClick,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple()
-                )
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1,
-                    modifier = Modifier.padding(bottom = 2.dp)
-                )
+	Card(
+		modifier = Modifier
+			.fillMaxWidth()
+			.wrapContentHeight(),
+		shape = RoundedCornerShape(20.dp),
+		colors = CardDefaults.cardColors(
+			containerColor = MaterialTheme.colorScheme.surfaceContainer
+		)
+	) {
+		Row(
+			modifier = Modifier
+				.fillMaxWidth()
+				.wrapContentHeight()
+				.clickable(
+					onClick = onClick,
+					interactionSource = remember { MutableInteractionSource() },
+					indication = ripple()
+				)
+				.padding(16.dp),
+			verticalAlignment = Alignment.CenterVertically
+		) {
+			Column(
+				modifier = Modifier.weight(1f)
+			) {
+				Text(
+					text = title,
+					style = MaterialTheme.typography.bodyLarge,
+					fontWeight = FontWeight.Bold,
+					overflow = TextOverflow.Ellipsis,
+					maxLines = 1,
+					modifier = Modifier.padding(bottom = 2.dp)
+				)
 
-                if (!description.isNullOrEmpty()) {
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 1,
-                        modifier = Modifier.padding(bottom = 2.dp)
-                    )
-                }
+				if (!description.isNullOrEmpty()) {
+					Text(
+						text = description,
+						style = MaterialTheme.typography.bodySmall,
+						overflow = TextOverflow.Ellipsis,
+						maxLines = 1,
+						modifier = Modifier.padding(bottom = 2.dp)
+					)
+				}
 
-                if (!date.isNullOrEmpty()) {
-                    Text(
-                        text = date,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
+				if (!date.isNullOrEmpty()) {
+					Text(
+						text = date,
+						style = MaterialTheme.typography.bodySmall
+					)
+				}
+			}
 
-            Checkbox(
-                checked = isChecked,
-                onCheckedChange = { onCheckedChange() }
-            )
-        }
-    }
+			Checkbox(
+				checked = isChecked,
+				onCheckedChange = { onCheckedChange() }
+			)
+		}
+	}
 }
 
 @Preview
 @Composable
 private fun PreviewCard() {
-    TaskyTheme {
-        TaskRoutineCard(
-            title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-            description = "Lorem ipsum dolor sit amet",
-            date = "01/01/1970 09:00",
-            onClick = {},
-            onCheckedChange = {}
-        )
-    }
+	TaskyTheme {
+		TaskRoutineCard(
+			title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+			description = "Lorem ipsum dolor sit amet",
+			date = "01/01/1970 09:00",
+			onClick = {},
+			onCheckedChange = {}
+		)
+	}
 }

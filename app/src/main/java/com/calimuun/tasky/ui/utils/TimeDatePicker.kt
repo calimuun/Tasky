@@ -33,113 +33,113 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 object TimeDatePicker {
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    fun TimePicker(
-        onConfirm: (TimePickerState) -> Unit,
-        onDismiss: () -> Unit,
-        initialTime: LocalTime? = null
-    ) {
-        val initialTime = initialTime ?: LocalTime.now()
+	@OptIn(ExperimentalMaterial3Api::class)
+	@Composable
+	fun TimePicker(
+		onConfirm: (TimePickerState) -> Unit,
+		onDismiss: () -> Unit,
+		initialTime: LocalTime? = null
+	) {
+		val initialTime = initialTime ?: LocalTime.now()
 
-        val timePickerState = rememberTimePickerState(
-            initialHour = initialTime.hour,
-            initialMinute = initialTime.minute,
-            is24Hour = DateFormat.is24HourFormat(LocalContext.current)
-        )
+		val timePickerState = rememberTimePickerState(
+			initialHour = initialTime.hour,
+			initialMinute = initialTime.minute,
+			is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+		)
 
-        var isTimePicker by remember { mutableStateOf(true) }
+		var isTimePicker by remember { mutableStateOf(true) }
 
-        TaskyDialogPopup(
-            title = stringResource(R.string.time_picker_title),
-            positiveButtonText = stringResource(R.string.confirm),
-            positiveButtonAction = { onConfirm(timePickerState) },
-            negativeButtonText = stringResource(R.string.cancel),
-            negativeButtonAction = onDismiss,
-            onDismissRequest = onDismiss
-        ) {
-            if (isTimePicker) {
-                androidx.compose.material3.TimePicker(
-                    state = timePickerState
-                )
-            } else {
-                TimeInput(
-                    state = timePickerState
-                )
-            }
+		TaskyDialogPopup(
+			title = stringResource(R.string.time_picker_title),
+			positiveButtonText = stringResource(R.string.confirm),
+			positiveButtonAction = { onConfirm(timePickerState) },
+			negativeButtonText = stringResource(R.string.cancel),
+			negativeButtonAction = onDismiss,
+			onDismissRequest = onDismiss
+		) {
+			if (isTimePicker) {
+				androidx.compose.material3.TimePicker(
+					state = timePickerState
+				)
+			} else {
+				TimeInput(
+					state = timePickerState
+				)
+			}
 
-            TextButton (
-                onClick = { isTimePicker = !isTimePicker },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (isTimePicker)
-                            R.drawable.ic_keyboard
-                        else
-                            R.drawable.ic_clock
-                    ),
-                    contentDescription = null,
-                    modifier = Modifier.padding(
-                        end = 5.dp
-                    )
-                )
+			TextButton (
+				onClick = { isTimePicker = !isTimePicker },
+				modifier = Modifier.fillMaxWidth()
+			) {
+				Icon(
+					painter = painterResource(
+						if (isTimePicker)
+							R.drawable.ic_keyboard
+						else
+							R.drawable.ic_clock
+					),
+					contentDescription = null,
+					modifier = Modifier.padding(
+						end = 5.dp
+					)
+				)
 
-                Text(stringResource(
-                    if (isTimePicker)
-                        R.string.picker_switch_keyboard
-                    else
-                        R.string.time_picker_switch_clock
-                ))
-            }
-        }
-    }
+				Text(stringResource(
+					if (isTimePicker)
+						R.string.picker_switch_keyboard
+					else
+						R.string.time_picker_switch_clock
+				))
+			}
+		}
+	}
 
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    fun DatePicker(
-        onConfirm: (DatePickerState) -> Unit,
-        onDismiss: () -> Unit,
-        initialDate: LocalDate? = null
-    ) {
-        val initialDate = initialDate ?: LocalDate.now()
+	@OptIn(ExperimentalMaterial3Api::class)
+	@Composable
+	fun DatePicker(
+		onConfirm: (DatePickerState) -> Unit,
+		onDismiss: () -> Unit,
+		initialDate: LocalDate? = null
+	) {
+		val initialDate = initialDate ?: LocalDate.now()
 
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDate = initialDate,
-            selectableDates = DateSelectablePointForward
-        )
+		val datePickerState = rememberDatePickerState(
+			initialSelectedDate = initialDate,
+			selectableDates = DateSelectablePointForward
+		)
 
-        DatePickerDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                TextButton(onClick = { onConfirm(datePickerState) }) {
-                    Text(stringResource(R.string.confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        ) {
-            androidx.compose.material3.DatePicker(
-                state = datePickerState
-            )
-        }
-    }
+		DatePickerDialog(
+			onDismissRequest = onDismiss,
+			confirmButton = {
+				TextButton(onClick = { onConfirm(datePickerState) }) {
+					Text(stringResource(R.string.confirm))
+				}
+			},
+			dismissButton = {
+				TextButton(onClick = onDismiss) {
+					Text(stringResource(R.string.cancel))
+				}
+			}
+		) {
+			androidx.compose.material3.DatePicker(
+				state = datePickerState
+			)
+		}
+	}
 
-    private object DateSelectablePointForward : SelectableDates {
-        override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-            val startOfTodayUtc = LocalDate.now(ZoneOffset.UTC)
-                .atStartOfDay()
-                .toInstant(ZoneOffset.UTC)
-                .toEpochMilli()
+	private object DateSelectablePointForward : SelectableDates {
+		override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+			val startOfTodayUtc = LocalDate.now(ZoneOffset.UTC)
+				.atStartOfDay()
+				.toInstant(ZoneOffset.UTC)
+				.toEpochMilli()
 
-            return utcTimeMillis >= startOfTodayUtc
-        }
+			return utcTimeMillis >= startOfTodayUtc
+		}
 
-        override fun isSelectableYear(year: Int): Boolean {
-            return year >= LocalDate.now().year
-        }
-    }
+		override fun isSelectableYear(year: Int): Boolean {
+			return year >= LocalDate.now().year
+		}
+	}
 }
