@@ -214,17 +214,22 @@ fun EditItemBottomSheet(
 
 				IconButton(
 					onClick = {
-						if (!isRoutine) {
-							(viewModel as TaskViewModel).deleteTaskById(itemId)
-							AlarmScheduler.cancelTask(context, itemId)
-						} else {
-							(viewModel as RoutineViewModel).deleteRoutineById(itemId)
-							AlarmScheduler.cancelRoutine(context, itemId)
-						}
+						coroutineScope.launch {
+							if (!isRoutine) {
+								(viewModel as TaskViewModel).deleteTaskById(itemId)
+								AlarmScheduler.cancelTask(context, itemId)
+							} else {
+								(viewModel as RoutineViewModel).deleteRoutineById(itemId)
+								AlarmScheduler.cancelRoutine(context, itemId)
+							}
 
-						val db = (context.applicationContext as App).database
-						AlarmScheduler.rescheduleNext(context, db)
-						onDismiss()
+							withContext(Dispatchers.IO) {
+								val db = (context.applicationContext as App).database
+								AlarmScheduler.rescheduleNext(context, db)
+							}
+
+							onDismiss()
+						}
 					},
 				) {
 					Icon(

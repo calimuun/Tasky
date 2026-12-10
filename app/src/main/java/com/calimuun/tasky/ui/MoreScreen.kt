@@ -68,6 +68,9 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.calimuun.tasky.utils.AlarmScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private enum class DialogType { TASK, ROUTINE }
 
@@ -353,11 +356,21 @@ private fun ShowDeleteAllItemsDialog(
 	var positiveAction: () -> Unit
 	var dialogTitle: String
 	var dialogMessage: String
+	val coroutineScope = rememberCoroutineScope()
+	val context = LocalContext.current
+	val db = (context.applicationContext as App).database
 
 	when (dialogFor) {
 		DialogType.TASK -> {
 			positiveAction = {
-				taskViewModel.deleteAllTasks()
+				coroutineScope.launch {
+					taskViewModel.deleteAllTasks()
+
+					withContext(Dispatchers.IO) {
+						AlarmScheduler.rescheduleNext(context, db)
+					}
+				}
+
 				dismissAction()
 			}
 			dialogTitle = stringResource(R.string.delete_all_tasks_title)
@@ -366,7 +379,13 @@ private fun ShowDeleteAllItemsDialog(
 
 		DialogType.ROUTINE -> {
 			positiveAction = {
-				routineViewModel.deleteAllRoutines()
+				coroutineScope.launch {
+					routineViewModel.deleteAllRoutines()
+
+					withContext(Dispatchers.IO) {
+						AlarmScheduler.rescheduleNext(context, db)
+					}
+				}
 				dismissAction()
 			}
 			dialogTitle = stringResource(R.string.delete_all_routines_title)
