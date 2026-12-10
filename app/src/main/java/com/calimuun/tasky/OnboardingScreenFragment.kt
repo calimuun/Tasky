@@ -41,7 +41,7 @@ class OnboardingScreenFragment : Fragment() {
 			viewLifecycleOwner.lifecycleScope.launch {
 				val realUsername = username.ifBlank { getString(R.string.user_placeholder) }
 
-				dataStore.setUsername(realUsername)
+				dataStore.setUsername(realUsername.trim())
 				dataStore.setFirstTime(false)
 
 				(activity as? MainActivity)?.setGreetingText(", $realUsername!")

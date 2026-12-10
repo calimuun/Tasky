@@ -410,7 +410,7 @@ private fun ShowChangeUsernameDialog(
 	val positiveAction = {
 		if (!isError) {
 			coroutineScope.launch {
-				dataStore.setUsername(usernameState.text.toString())
+				dataStore.setUsername(usernameState.text.toString().trim())
 				dismissAction()
 			}
 		}
@@ -429,6 +429,7 @@ private fun ShowChangeUsernameDialog(
 		TextField(
 			modifier = Modifier.fillMaxWidth(),
 			state = usernameState,
+			label = { Text(stringResource(R.string.onboard_last_page_input_hint)) },
 			isError = isError,
 			supportingText = {
 				if (isError) {

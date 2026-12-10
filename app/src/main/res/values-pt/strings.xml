@@ -17,7 +17,7 @@
 	<string name="routine_title_input_hint">Título da rotina*</string>
 	<string name="routine_description_input_hint">Descrição da rotina</string>
 	<string name="required_input_error">Esse campo não pode estar vazio</string>
-	<string name="time_past_error">Não é possível selecionar horário passado</string>
+	<string name="time_past_error">Não é possível selecionar tempo passado</string>
 	<string name="completed_tasks_option">Ver tarefas concluídas</string>
 	<string name="delete_all_tasks_option">Apagar todas as tarefas</string>
 	<string name="delete_all_routines_option">Apagar todas as rotinas</string>
@@ -62,6 +62,9 @@
 	<string name="onboard_3_title">Crie rotinas</string>
 	<string name="onboard_3_description">Crie rotinas diárias e as gerencie!</string>
     <string name="confirm">Confirmar</string>
-    <string name="time_picker_switch_keyboard">Alternar para entrada por teclado</string>
+    <string name="picker_switch_keyboard">Alternar para entrada por teclado</string>
 	<string name="time_picker_switch_clock">Alternar para mostrador de relógio</string>
+    <string name="remove_date">Remover data</string>
+	<string name="remove_time">Remover horário</string>
+	<string name="date_picker_switch_calendar">Alternar para calendário</string>
 </resources>
