@@ -26,25 +26,7 @@ class TaskFragment : Fragment() {
 		return ComposeView(requireContext()).apply {
 			setContent {
 				TaskyTheme {
-					TaskScreen(
-						onClick = { task ->
-							parentFragmentManager.beginTransaction()
-								.setReorderingAllowed(true)
-								.replace(
-									R.id.fragment_container,
-									EditTaskFragment.newInstance(
-										"task",
-										task.id,
-										task.title,
-										task.description,
-										task.date?.toString(),
-										task.time?.toString()
-									)
-								)
-								.addToBackStack(null)
-								.commit()
-						}
-					)
+					TaskScreen()
 				}
 			}
 		}

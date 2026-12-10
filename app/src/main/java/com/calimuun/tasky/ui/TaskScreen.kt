@@ -41,7 +41,6 @@ import java.util.concurrent.TimeUnit
 
 @Composable
 fun TaskScreen(
-	onClick: (TaskEntity) -> Unit,
 	viewModel: TaskViewModel = run {
 		val db = (LocalContext.current.applicationContext as App).database
 		val repository = TaskRepository(db, db.taskDao(), db.taskCompletedDao())
@@ -67,6 +66,8 @@ fun TaskScreen(
 	}
 	val konfettiState = rememberKonfettiState()
 	var showBottomSheet by remember { mutableStateOf(false) }
+	var showEditBottomSheet by remember { mutableStateOf(false) }
+	var taskToEdit: TaskEntity? by remember { mutableStateOf(null) }
 
 	Scaffold(
 		floatingActionButton = {
@@ -126,7 +127,10 @@ fun TaskScreen(
 						title = task.title,
 						description = task.description,
 						date = dateText,
-						onClick = { onClick(task) },
+						onClick = {
+							showEditBottomSheet = true
+							taskToEdit = task
+						},
 						onCheckedChange = {
 							if (tasks.size == 1) {
 								konfettiState.start(party)
@@ -143,6 +147,19 @@ fun TaskScreen(
 		if (showBottomSheet) {
 			AddTaskBottomSheet(
 				onDismiss = { showBottomSheet = false },
+				viewModel = viewModel
+			)
+		}
+
+		if (showEditBottomSheet) {
+			EditItemBottomSheet(
+				onDismiss = { showEditBottomSheet = false },
+				isRoutine = false,
+				itemId = taskToEdit!!.id,
+				itemTitle = taskToEdit!!.title,
+				itemDescription = taskToEdit!!.description,
+				itemDate = taskToEdit!!.date,
+				itemTime = taskToEdit!!.time,
 				viewModel = viewModel
 			)
 		}

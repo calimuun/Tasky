@@ -27,25 +27,7 @@ class RoutineFragment : Fragment() {
 		return ComposeView(requireContext()).apply {
 			setContent {
 				TaskyTheme {
-					RoutineScreen(
-						onClick = { routine ->
-							parentFragmentManager.beginTransaction()
-								.setReorderingAllowed(true)
-								.replace(
-									R.id.fragment_container,
-									EditTaskFragment.newInstance(
-										"routine",
-										routine.id,
-										routine.title,
-										routine.description,
-										routine.date.toString(),
-										routine.time.toString()
-									)
-								)
-								.addToBackStack(null)
-								.commit()
-						}
-					)
+					RoutineScreen()
 				}
 			}
 		}

@@ -39,7 +39,6 @@ import java.util.concurrent.TimeUnit
 
 @Composable
 fun RoutineScreen(
-	onClick: (RoutineEntity) -> Unit,
 	viewModel: RoutineViewModel = run {
 		val db = (LocalContext.current.applicationContext as App).database
 		viewModel(
@@ -63,6 +62,8 @@ fun RoutineScreen(
 	}
 	val konfettiState = rememberKonfettiState()
 	var showBottomSheet by remember { mutableStateOf(false) }
+	var showEditBottomSheet by remember { mutableStateOf(false) }
+	var routineToEdit: RoutineEntity? by remember { mutableStateOf(null) }
 
 	Scaffold(
 		floatingActionButton = {
@@ -108,7 +109,10 @@ fun RoutineScreen(
 						title = routine.title,
 						description = routine.description,
 						date = dateText,
-						onClick = { onClick(routine) },
+						onClick = {
+							showEditBottomSheet = true
+							routineToEdit = routine
+						},
 						onCheckedChange = {
 							val today = LocalDate.now()
 							val routinesForToday = routines.filter { it.date <= today }
@@ -129,6 +133,19 @@ fun RoutineScreen(
 		if (showBottomSheet) {
 			AddRoutineBottomSheet(
 				onDismiss = { showBottomSheet = false },
+				viewModel = viewModel
+			)
+		}
+
+		if (showEditBottomSheet) {
+			EditItemBottomSheet(
+				onDismiss = { showEditBottomSheet = false },
+				isRoutine = true,
+				itemId = routineToEdit!!.id,
+				itemTitle = routineToEdit!!.title,
+				itemDescription = routineToEdit!!.description,
+				itemDate = routineToEdit!!.date,
+				itemTime = routineToEdit!!.time,
 				viewModel = viewModel
 			)
 		}
