@@ -141,7 +141,7 @@ fun TaskScreen(
 		}
 
 		if (showBottomSheet) {
-			AddTaskRoutineBottomSheet(
+			AddTaskBottomSheet(
 				onDismiss = { showBottomSheet = false },
 				viewModel = viewModel
 			)

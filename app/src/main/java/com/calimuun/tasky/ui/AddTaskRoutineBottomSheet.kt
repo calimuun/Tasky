@@ -35,9 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import com.calimuun.tasky.App
 import com.calimuun.tasky.R
+import com.calimuun.tasky.database.RoutineEntity
 import com.calimuun.tasky.database.TaskEntity
 import com.calimuun.tasky.ui.utils.TimeDatePicker
 import com.calimuun.tasky.ui.utils.formatTaskDateTime
@@ -57,9 +57,9 @@ import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddTaskRoutineBottomSheet(
+fun AddTaskBottomSheet(
 	onDismiss: () -> Unit,
-	viewModel: ViewModel,
+	viewModel: TaskViewModel,
 ) {
 	val taskTitle = rememberTextFieldState()
 	val taskDescription = rememberTextFieldState()
@@ -188,42 +188,38 @@ fun AddTaskRoutineBottomSheet(
 					onClick = {
 						val dataStore = AppDataStore(context)
 
-						if (viewModel is TaskViewModel) {
-							coroutineScope.launch {
-								if (selectedTime != null && selectedDate == null) {
-									selectedDate = LocalDate.now()
-								} else if (selectedTime == null && selectedDate != null) {
-									val defaultAlarmTime = LocalTime.parse(dataStore.getDefaultAlarmTime().first())
-									selectedTime = defaultAlarmTime
-								}
-
-								if (selectedTime != null && selectedDate != null) {
-									if (!verifyDate(selectedDate!!, selectedTime!!)) {
-										Toast.makeText(context, pastTimeErrorText, Toast.LENGTH_SHORT).show()
-										return@launch
-									}
-								}
-
-								val newTask = TaskEntity(
-									title = taskTitle.text.toString().trim(),
-									description = taskDescription.text.toString().trim(),
-									date = selectedDate,
-									time = selectedTime
-								)
-
-								viewModel.insertTask(newTask)
-
-								if (selectedTime != null) {
-									withContext(Dispatchers.IO) {
-										val db = (context.applicationContext as App).database
-										AlarmScheduler.rescheduleNext(context, db)
-									}
-								}
-
-								onDismiss()
+						coroutineScope.launch {
+							if (selectedTime != null && selectedDate == null) {
+								selectedDate = LocalDate.now()
+							} else if (selectedTime == null && selectedDate != null) {
+								val defaultAlarmTime = LocalTime.parse(dataStore.getDefaultAlarmTime().first())
+								selectedTime = defaultAlarmTime
 							}
-						} else if (viewModel is RoutineViewModel) {
-							/* TODO: RoutineScreen.kt */
+
+							if (selectedTime != null && selectedDate != null) {
+								if (!verifyDate(selectedDate!!, selectedTime!!)) {
+									Toast.makeText(context, pastTimeErrorText, Toast.LENGTH_SHORT).show()
+									return@launch
+								}
+							}
+
+							val newTask = TaskEntity(
+								title = taskTitle.text.toString().trim(),
+								description = taskDescription.text.toString().trim(),
+								date = selectedDate,
+								time = selectedTime
+							)
+
+							viewModel.insertTask(newTask)
+
+							if (selectedTime != null) {
+								withContext(Dispatchers.IO) {
+									val db = (context.applicationContext as App).database
+									AlarmScheduler.rescheduleNext(context, db)
+								}
+							}
+
+							onDismiss()
 						}
 					}
 				) {
@@ -259,6 +255,165 @@ fun AddTaskRoutineBottomSheet(
 				val selected = LocalTime.of(state.hour, state.minute)
 
 				if (verifyDate(selectedDate ?: LocalDate.now(), selected)) {
+					selectedTime = selected
+					showTimePicker = false
+				} else {
+					Toast.makeText(context, pastTimeErrorText, Toast.LENGTH_SHORT).show()
+				}
+			},
+			onDismiss = { showTimePicker = false },
+			initialTime = selectedTime
+		)
+	}
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddRoutineBottomSheet(
+	onDismiss: () -> Unit,
+	viewModel: RoutineViewModel,
+) {
+	val routineTitle = rememberTextFieldState()
+	val routineDescription = rememberTextFieldState()
+	var hasUserTyped by remember { mutableStateOf(false) }
+	var selectedDate: LocalDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
+	var selectedTime: LocalTime by remember { mutableStateOf(LocalTime.now()) }
+	var showDatePicker by remember { mutableStateOf(false) }
+	var showTimePicker by remember { mutableStateOf(false) }
+	val pastTimeErrorText = stringResource(R.string.time_past_error)
+	val coroutineScope = rememberCoroutineScope()
+	val context = LocalContext.current
+	val sheetState = rememberModalBottomSheetState()
+
+	fun verifyDate(
+		date: LocalDate,
+		time: LocalTime
+	): Boolean {
+		val selectedDateTime = LocalDateTime.of(date, time)
+
+		return selectedDateTime.isAfter(LocalDateTime.now())
+	}
+
+	LaunchedEffect(routineTitle.text) {
+		if (routineTitle.text.isNotEmpty()) {
+			hasUserTyped = true
+		}
+	}
+
+	val isError = routineTitle.text.isEmpty() && hasUserTyped
+	val canSave = routineTitle.text.isNotEmpty()
+
+	ModalBottomSheet(
+		onDismissRequest = onDismiss,
+		sheetState = sheetState
+	) {
+		Column(
+			modifier = Modifier
+				.fillMaxWidth()
+				.padding(horizontal = 16.dp),
+			verticalArrangement = Arrangement.spacedBy(10.dp)
+		) {
+			TextField(
+				modifier = Modifier.fillMaxWidth(),
+				state = routineTitle,
+				isError = isError,
+				label = { Text(stringResource(R.string.routine_title_input_hint)) },
+				supportingText = {
+					if (isError) {
+						Text(
+							text = stringResource(R.string.required_input_error),
+							color = MaterialTheme.colorScheme.error
+						)
+					} else {
+						Text(stringResource(R.string.required_input))
+					}
+				}
+			)
+
+			OutlinedTextField(
+				modifier = Modifier.fillMaxWidth(),
+				state = routineDescription,
+				label = { Text(stringResource(R.string.routine_description_input_hint)) },
+			)
+
+			Row(
+				modifier = Modifier.fillMaxWidth(),
+				verticalAlignment = Alignment.CenterVertically
+			) {
+				InputChip(
+					selected = true,
+					onClick = { showDatePicker = true },
+					label = { Text(formatTaskDateTime(selectedDate, null)) }
+				)
+
+				InputChip(
+					selected = true,
+					onClick = { showTimePicker = true },
+					label = { Text(formatTaskDateTime(null, selectedTime)) },
+					modifier = Modifier.padding(start = 5.dp)
+				)
+
+				Spacer(Modifier.weight(1f))
+
+				FilledTonalButton(
+					enabled = canSave,
+					onClick = {
+						coroutineScope.launch {
+							if (!verifyDate(selectedDate, selectedTime)) {
+								Toast.makeText(context, pastTimeErrorText, Toast.LENGTH_SHORT).show()
+								return@launch
+							}
+
+							val newTask = RoutineEntity(
+								title = routineTitle.text.toString().trim(),
+								description = routineDescription.text.toString().trim(),
+								date = selectedDate,
+								time = selectedTime
+							)
+
+							viewModel.insertRoutine(newTask)
+
+							withContext(Dispatchers.IO) {
+								val db = (context.applicationContext as App).database
+								AlarmScheduler.rescheduleNext(context, db)
+							}
+
+							onDismiss()
+						}
+					}
+				) {
+					Text(stringResource(R.string.save_button))
+				}
+			}
+		}
+	}
+
+	if (showDatePicker) {
+		TimeDatePicker.DatePicker(
+			onConfirm = { state ->
+				val selected = Instant
+					.ofEpochMilli(state.selectedDateMillis!!)
+					.atZone(ZoneOffset.UTC)
+					.toLocalDate()
+
+				if (verifyDate(selected, selectedTime)) {
+					selectedDate = selected
+					showDatePicker = false
+				} else {
+					Toast.makeText(context, pastTimeErrorText, Toast.LENGTH_SHORT).show()
+				}
+			},
+			onDismiss = { showDatePicker = false },
+			initialDate = selectedDate
+		)
+	}
+
+	if (showTimePicker) {
+		TimeDatePicker.TimePicker(
+			onConfirm = { state ->
+				val selected = LocalTime.of(state.hour, state.minute)
+
+				if (verifyDate(selectedDate, selected)) {
 					selectedTime = selected
 					showTimePicker = false
 				} else {
