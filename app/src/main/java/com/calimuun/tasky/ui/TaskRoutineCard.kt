@@ -29,7 +29,7 @@ fun TaskRoutineCard(
     title: String,
     description: String?,
     date: String?,
-    isChecked: Boolean,
+    isChecked: Boolean = false,
     onClick: () -> Unit,
     onCheckedChange: () -> Unit
 ) {
@@ -100,7 +100,6 @@ private fun PreviewCard() {
             title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
             description = "Lorem ipsum dolor sit amet",
             date = "01/01/1970 09:00",
-            isChecked = false,
             onClick = {},
             onCheckedChange = {}
         )

@@ -22,66 +22,6 @@ class ViewHolders(private val binding: TaskLayoutBinding): RecyclerView.ViewHold
 	private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 	private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-	fun bindTask(task: TaskEntity, onCheckedChange: (TaskEntity) -> Unit, onClick: (TaskEntity) -> Unit) {
-		var dateText = ""
-		binding.itemName.text = task.title
-
-		if (!task.description.isNullOrBlank()) {
-			binding.itemDescription.text = task.description
-		} else {
-			binding.itemDescription.visibility = View.GONE
-		}
-
-		if (task.date != null) {
-			dateText += task.date.format(dateFormatter)
-		}
-
-		if (task.time != null) {
-			dateText += " " + task.time.format(timeFormatter)
-			dateText = dateText.trim()
-		}
-
-		if (dateText.isNotBlank()) {
-			binding.itemDate.text = dateText
-		} else {
-			binding.itemDate.visibility = View.GONE
-		}
-
-		if (task.date != null || task.time != null) {
-			binding.itemDate.visibility = View.VISIBLE
-		} else {
-			binding.itemDate.visibility = View.GONE
-		}
-
-		binding.radioButton.setOnCheckedChangeListener { _, _ ->
-			onCheckedChange(task)
-		}
-
-		binding.root.setOnClickListener {
-			onClick(task)
-		}
-
-		val colorError = MaterialColors.getColor(
-			binding.root,
-			MaterialR.attr.colorErrorContainer
-		)
-
-		val colorNormal = MaterialColors.getColor(
-			binding.root,
-			MaterialR.attr.colorSurfaceContainer
-		)
-
-		if (task.date != null) {
-			if (LocalDateTime.of(task.date, task.time).isBefore(LocalDateTime.now())) {
-				binding.background.setCardBackgroundColor(colorError)
-			} else {
-				binding.background.setCardBackgroundColor(colorNormal)
-			}
-		} else {
-			binding.background.setCardBackgroundColor(colorNormal)
-		}
- 	}
-
 	fun bindRoutine(routine: RoutineEntity, onCheckedChange: (RoutineEntity) -> Unit, onClick: (RoutineEntity) -> Unit) {
 		var dateText = ""
 		binding.itemName.text = routine.title

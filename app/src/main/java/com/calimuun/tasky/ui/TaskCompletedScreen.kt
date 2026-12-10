@@ -20,6 +20,7 @@ import com.calimuun.tasky.App
 import com.calimuun.tasky.R
 import com.calimuun.tasky.database.TaskCompletedEntity
 import com.calimuun.tasky.database.TaskRepository
+import com.calimuun.tasky.ui.utils.formatTaskDateTime
 import com.calimuun.tasky.viewmodel.TaskCompletedViewModel
 import com.calimuun.tasky.viewmodel.TaskCompletedViewModelFactory
 import java.time.format.DateTimeFormatter
@@ -56,7 +57,7 @@ fun TaskCompletedScreen(
                 key = { it.id }
             ) { task ->
                 val dateText = remember(task.date, task.time) {
-                    formatTaskDateTime(task)
+                    formatTaskDateTime(task.date, task.time)
                 }
 
                 TaskRoutineCard(
@@ -72,19 +73,4 @@ fun TaskCompletedScreen(
             }
         }
     }
-}
-
-fun formatTaskDateTime(task: TaskCompletedEntity): String {
-    val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-    val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-
-    var dateText = ""
-    if (task.date != null) {
-        dateText += task.date.format(dateFormatter)
-    }
-    if (task.time != null) {
-        dateText += " " + task.time.format(timeFormatter)
-        dateText = dateText.trim()
-    }
-    return dateText
 }

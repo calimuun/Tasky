@@ -59,7 +59,7 @@ dependencies {
 	implementation(libs.androidx.fragment)
 	implementation(libs.androidx.splashscreen)
 	implementation(libs.androidx.datastore.preferences)
-	implementation(libs.konfetti.xml)
+	implementation(libs.konfetti.compose)
 	implementation(platform(libs.androidx.compose.bom))
 	implementation(libs.androidx.compose.ui)
 	implementation(libs.androidx.compose.ui.graphics)

@@ -44,7 +44,7 @@ class RoutineFragment : Fragment() {
 
 	var isNotEmpty = false
 	// lateinit var means that the variable will be initialized later
-	lateinit var party: Party
+//	lateinit var party: Party
 
 	// creates the ViewModel
 	// "by lazy" means that the ViewModel will be created only when it is needed (when the constant is called for the first time)
@@ -65,14 +65,14 @@ class RoutineFragment : Fragment() {
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
 
-		party = Party(
-			speed = 0f,
-			maxSpeed = 30f,
-			damping = 0.9f,
-			spread = 360,
-			colors = listOf(0x5248cf, 0x1b155b, 0x03002d, 0x958dfd),
-			emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(100)
-		)
+//		party = Party(
+//			speed = 0f,
+//			maxSpeed = 30f,
+//			damping = 0.9f,
+//			spread = 360,
+//			colors = listOf(0x5248cf, 0x1b155b, 0x03002d, 0x958dfd),
+//			emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(100)
+//		)
 
 		binding.fabAddTask.setOnClickListener {
 			val bottomSheet = BottomSheetDialog(requireContext())
@@ -210,7 +210,7 @@ class RoutineFragment : Fragment() {
 					}
 
 					if (isNotEmpty && routineWithDateBeforeOrEqualNow == null) {
-						binding.konfetti.start(party)
+//						binding.konfetti.start(party)
 					}
 				}
 			}
