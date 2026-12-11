@@ -1,21 +1,29 @@
 package com.calimuun.tasky
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -27,8 +35,8 @@ import com.calimuun.tasky.ui.AddRoutineBottomSheet
 import com.calimuun.tasky.ui.EditItemBottomSheet
 import com.calimuun.tasky.ui.EmptyWarning
 import com.calimuun.tasky.ui.TaskRoutineCard
-import com.calimuun.tasky.utils.formatTaskDateTime
 import com.calimuun.tasky.utils.AlarmScheduler
+import com.calimuun.tasky.utils.formatTaskDateTime
 import com.calimuun.tasky.viewmodel.RoutineViewModel
 import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
 import nl.dionsegijn.konfetti.compose.KonfettiView
@@ -67,15 +75,41 @@ fun RoutineScreen(
 	var showEditBottomSheet by remember { mutableStateOf(false) }
 	var routineToEdit: RoutineEntity? by remember { mutableStateOf(null) }
 
+	val lazyListState = rememberLazyListState()
+	var isFabVisible by remember { mutableStateOf(true) }
+
+	LaunchedEffect(lazyListState) {
+		var previousIndex = lazyListState.firstVisibleItemIndex
+		var previousScrollOffset = lazyListState.firstVisibleItemScrollOffset
+
+		snapshotFlow {
+			lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
+		}.collect { (currentIndex, currentOffset) ->
+			if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 10)) {
+				isFabVisible = false
+			} else if (currentIndex < previousIndex || currentOffset < previousScrollOffset - 10) {
+				isFabVisible = true
+			}
+			previousIndex = currentIndex
+			previousScrollOffset = currentOffset
+		}
+	}
+
 	Scaffold(
 		floatingActionButton = {
-			FloatingActionButton(
-				onClick = { showBottomSheet = true }
+			AnimatedVisibility(
+				visible = isFabVisible,
+				enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+				exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut()
 			) {
-				Icon(
-					painter = painterResource(R.drawable.ic_add),
-					contentDescription = null
-				)
+				FloatingActionButton(
+					onClick = { showBottomSheet = true }
+				) {
+					Icon(
+						painter = painterResource(R.drawable.ic_add),
+						contentDescription = null
+					)
+				}
 			}
 		},
 		modifier = Modifier
@@ -89,6 +123,7 @@ fun RoutineScreen(
 			)
 		} else {
 			LazyColumn(
+				state = lazyListState,
 				modifier = Modifier
 					.fillMaxSize()
 					.padding(horizontal = 10.dp),
@@ -124,7 +159,7 @@ fun RoutineScreen(
 							}
 
 							val updatedRoutine = routine.copy(date = LocalDate.now().plusDays(1))
-							viewModel.updateRoutine(routine)
+							viewModel.updateRoutine(updatedRoutine)
 							AlarmScheduler.cancelRoutine(context, updatedRoutine.id)
 						}
 					)
