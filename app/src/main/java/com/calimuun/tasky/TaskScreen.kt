@@ -7,6 +7,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -100,6 +102,7 @@ fun TaskScreen(
 	}
 
 	Scaffold(
+		contentWindowInsets = WindowInsets(0, 0, 0, 0),
 		floatingActionButton = {
 			AnimatedVisibility(
 				visible = isFabVisible,
@@ -131,7 +134,9 @@ fun TaskScreen(
 				modifier = Modifier
 					.fillMaxSize()
 					.padding(horizontal = 10.dp),
-				contentPadding = innerPadding,
+				contentPadding = PaddingValues(
+					bottom = innerPadding.calculateBottomPadding() + 10.dp
+				),
 				verticalArrangement = Arrangement.spacedBy(10.dp)
 			) {
 				val sortedTasks = tasks.sortedBy { task ->
