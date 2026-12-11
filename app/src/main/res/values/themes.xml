@@ -1,7 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<style name="Base.Theme.Tasky" parent="Theme.Material3.DayNight.NoActionBar">
-		<!-- Customize your light theme here. -->
-	</style>
+	<style name="Theme.Tasky" parent="android:Theme.Material.Light.NoActionBar" />
 
-	<style name="Theme.Tasky" parent="Base.Theme.Tasky" />
+	<style name="Theme.App.Starting" parent="Theme.SplashScreen">
+		<item name="windowSplashScreenBackground">@color/splash</item>
+		<item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+		<item name="windowSplashScreenAnimationDuration">200</item>
+		<item name="postSplashScreenTheme">@style/Theme.Tasky</item>
+	</style>
 </resources>

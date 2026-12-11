@@ -14,7 +14,8 @@ import androidx.room.TypeConverters
 * */
 @Database(
 	entities = [TaskEntity::class, RoutineEntity::class, TaskCompletedEntity::class],
-	version = 1
+	version = 1,
+	exportSchema = false
 )
 @TypeConverters(Converters::class) // this defines what class is responsible for converting unsupported data types
 abstract class AppDatabase : RoomDatabase() {

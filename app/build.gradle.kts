@@ -42,25 +42,27 @@ android {
 }
 
 dependencies {
-	implementation(libs.androidx.core.ktx)
-	implementation(libs.androidx.appcompat)
-	implementation(libs.material)
-	implementation(libs.androidx.activity)
-	implementation(libs.androidx.room)
-	implementation(libs.androidx.room.ktx)
-	implementation(libs.androidx.lifecycle.viewmodel.ktx)
-	implementation(libs.androidx.splashscreen)
-	implementation(libs.androidx.datastore.preferences)
-	implementation(libs.konfetti.compose)
-	implementation(platform(libs.androidx.compose.bom))
-	implementation(libs.androidx.compose.ui)
-	implementation(libs.androidx.compose.ui.graphics)
-	implementation(libs.androidx.compose.ui.tooling.preview)
-	implementation(libs.androidx.compose.material3)
-	implementation(libs.androidx.activity.compose)
-	implementation(libs.androidx.navigation.compose)
+	implementation(libs.core.ktx)
+	implementation(libs.lifecycle.viewmodel.ktx)
+	implementation(libs.splashscreen)
+	implementation(libs.datastore.preferences)
+	implementation(libs.activity.compose)
 
-	debugImplementation(libs.androidx.compose.ui.tooling)
+	implementation(libs.room)
+	implementation(libs.room.ktx)
 
-	ksp(libs.androidx.room.compiler)
+	implementation(platform(libs.compose.bom))
+	implementation(libs.compose.ui)
+	implementation(libs.compose.ui.graphics)
+	implementation(libs.compose.ui.tooling.preview)
+	implementation(libs.compose.material3)
+	implementation(libs.viewmodel.compose)
+	implementation(libs.navigation3.runtime)
+	implementation(libs.navigation3.ui)
+
+	implementation(libs.konfetti.compose) // https://github.com/DanielMartinus/Konfetti
+
+	debugImplementation(libs.compose.ui.tooling)
+
+	ksp(libs.room.compiler)
 }

@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -35,25 +34,32 @@ enum class MainTab { TASK, ROUTINE, MORE, COMPLETED_TASKS }
 
 class MainActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
-		installSplashScreen()
+		val splashScreen = installSplashScreen()
 		super.onCreate(savedInstanceState)
 
 		setContent {
 			TaskyTheme {
-				MainApp()
+				val context = LocalContext.current
+				val dataStore = remember { AppDataStore(context) }
+				val isFirstTime by dataStore.isFirstTime().collectAsState(initial = null)
+
+				splashScreen.setKeepOnScreenCondition { isFirstTime == null }
+				MainApp(
+					dataStore = dataStore,
+					isFirstTime
+				)
 			}
 		}
 	}
 }
 
 @Composable
-fun MainApp() {
-	val context = LocalContext.current
-	val dataStore = remember { AppDataStore(context) }
+fun MainApp(
+	dataStore: AppDataStore,
+	isFirstTime: Boolean?
+) {
 	val coroutineScope = rememberCoroutineScope()
 	val userPlaceholder = stringResource(R.string.user_placeholder)
-
-	val isFirstTime by dataStore.isFirstTime().collectAsState(initial = null)
 
 	when (isFirstTime) {
 		null -> {}
@@ -62,7 +68,7 @@ fun MainApp() {
 				onOnboardingFinish = { username ->
 					coroutineScope.launch {
 						val realName = username.ifBlank { userPlaceholder }
-						dataStore.setUsername(realName)
+						dataStore.setUsername(realName.trim())
 						dataStore.setFirstTime(false)
 					}
 				}
@@ -74,7 +80,6 @@ fun MainApp() {
 	}
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainContent(dataStore: AppDataStore) {
 	var currentTab by remember { mutableStateOf(MainTab.TASK) }

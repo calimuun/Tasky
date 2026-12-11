@@ -84,7 +84,7 @@ fun RoutineScreen(
 
 		snapshotFlow {
 			lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
-		}.collect { (currentIndex, currentOffset) ->
+		}.collect { [currentIndex, currentOffset] ->
 			if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 10)) {
 				isFabVisible = false
 			} else if (currentIndex < previousIndex || currentOffset < previousScrollOffset - 10) {
@@ -107,7 +107,7 @@ fun RoutineScreen(
 				) {
 					Icon(
 						painter = painterResource(R.drawable.ic_add),
-						contentDescription = null
+						contentDescription = stringResource(R.string.content_desc_add_routine)
 					)
 				}
 			}

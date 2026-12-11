@@ -19,7 +19,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +56,7 @@ import java.time.LocalTime
 import android.app.AlarmManager
 import android.content.Intent
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.DisposableEffect
@@ -353,6 +353,7 @@ private fun ShowDeleteAllItemsDialog(
 	var positiveAction: () -> Unit
 	var dialogTitle: String
 	var dialogMessage: String
+	val deletionCompletedText = stringResource(R.string.deletion_completed)
 	val coroutineScope = rememberCoroutineScope()
 	val context = LocalContext.current
 	val db = (context.applicationContext as App).database
@@ -366,8 +367,8 @@ private fun ShowDeleteAllItemsDialog(
 					withContext(Dispatchers.IO) {
 						AlarmScheduler.rescheduleNext(context, db)
 					}
+					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
 				}
-
 				dismissAction()
 			}
 			dialogTitle = stringResource(R.string.delete_all_tasks_title)
@@ -382,6 +383,7 @@ private fun ShowDeleteAllItemsDialog(
 					withContext(Dispatchers.IO) {
 						AlarmScheduler.rescheduleNext(context, db)
 					}
+					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
 				}
 				dismissAction()
 			}
@@ -461,7 +463,6 @@ private fun ShowChangeUsernameDialog(
 	}
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShowChangeNotificationTimeDialog(
 	dataStore: AppDataStore,

@@ -5,7 +5,6 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.calimuun.tasky.database.AppDatabase
-import com.google.android.material.color.DynamicColors
 
 /*
 * An Application class is a class that represents the application as a whole
@@ -19,8 +18,6 @@ class App: Application() {
 
 	override fun onCreate() {
 		super.onCreate()
-		DynamicColors.applyToActivitiesIfAvailable(this)
-
 		createNotificationChannel(getString(R.string.task_title), getString(R.string.notification_task_channel_description))
 	}
 

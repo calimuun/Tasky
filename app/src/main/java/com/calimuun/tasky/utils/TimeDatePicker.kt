@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -30,7 +29,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 object TimeDatePicker {
-	@OptIn(ExperimentalMaterial3Api::class)
 	@Composable
 	fun TimePicker(
 		onConfirm: (TimePickerState) -> Unit,
@@ -92,7 +90,6 @@ object TimeDatePicker {
 		}
 	}
 
-	@OptIn(ExperimentalMaterial3Api::class)
 	@Composable
 	fun DatePicker(
 		onConfirm: (DatePickerState) -> Unit,
