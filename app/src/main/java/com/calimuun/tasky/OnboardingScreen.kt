@@ -1,4 +1,4 @@
-package com.calimuun.tasky.ui
+package com.calimuun.tasky
 
 import android.Manifest
 import android.app.Activity
@@ -54,10 +54,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.calimuun.tasky.R
-import com.calimuun.tasky.ui.utils.OptionRow
-import com.calimuun.tasky.ui.utils.TaskyDialogPopup
-import com.calimuun.tasky.ui.utils.TaskyTheme
+import com.calimuun.tasky.utils.OptionRow
+import com.calimuun.tasky.utils.TaskyDialogPopup
+import com.calimuun.tasky.utils.TaskyTheme
 import kotlinx.coroutines.launch
 
 @Composable

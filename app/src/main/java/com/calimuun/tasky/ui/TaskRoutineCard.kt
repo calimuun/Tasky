@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.calimuun.tasky.ui.utils.TaskyTheme
+import com.calimuun.tasky.utils.TaskyTheme
 
 @Composable
 fun TaskRoutineCard(

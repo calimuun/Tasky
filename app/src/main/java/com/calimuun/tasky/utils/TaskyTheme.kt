@@ -1,4 +1,4 @@
-package com.calimuun.tasky.ui.utils
+package com.calimuun.tasky.utils
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

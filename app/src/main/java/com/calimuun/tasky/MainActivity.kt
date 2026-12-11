@@ -26,12 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.calimuun.tasky.ui.MoreScreen
-import com.calimuun.tasky.ui.OnboardingScreen
-import com.calimuun.tasky.ui.RoutineScreen
-import com.calimuun.tasky.ui.TaskCompletedScreen
-import com.calimuun.tasky.ui.TaskScreen
-import com.calimuun.tasky.ui.utils.TaskyTheme
+import com.calimuun.tasky.utils.TaskyTheme
 import com.calimuun.tasky.utils.AppDataStore
 import kotlinx.coroutines.launch
 import java.time.LocalTime

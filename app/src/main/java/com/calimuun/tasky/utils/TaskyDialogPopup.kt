@@ -1,4 +1,4 @@
-package com.calimuun.tasky.ui.utils
+package com.calimuun.tasky.utils
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

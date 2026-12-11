@@ -39,8 +39,8 @@ import com.calimuun.tasky.App
 import com.calimuun.tasky.R
 import com.calimuun.tasky.database.RoutineEntity
 import com.calimuun.tasky.database.TaskEntity
-import com.calimuun.tasky.ui.utils.TimeDatePicker
-import com.calimuun.tasky.ui.utils.formatTaskDateTime
+import com.calimuun.tasky.utils.TimeDatePicker
+import com.calimuun.tasky.utils.formatTaskDateTime
 import com.calimuun.tasky.utils.AlarmScheduler
 import com.calimuun.tasky.utils.AppDataStore
 import com.calimuun.tasky.viewmodel.RoutineViewModel

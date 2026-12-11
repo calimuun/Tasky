@@ -1,6 +1,5 @@
-package com.calimuun.tasky.ui.utils
+package com.calimuun.tasky.utils
 
-import com.calimuun.tasky.database.TaskCompletedEntity
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter

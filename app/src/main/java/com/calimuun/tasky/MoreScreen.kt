@@ -1,4 +1,4 @@
-package com.calimuun.tasky.ui
+package com.calimuun.tasky
 
 import android.Manifest
 import android.app.Activity
@@ -42,14 +42,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.calimuun.tasky.App
-import com.calimuun.tasky.BuildConfig
-import com.calimuun.tasky.R
 import com.calimuun.tasky.database.TaskRepository
-import com.calimuun.tasky.ui.utils.OptionRow
-import com.calimuun.tasky.ui.utils.TaskyDialogPopup
-import com.calimuun.tasky.ui.utils.TaskyTheme
-import com.calimuun.tasky.ui.utils.TimeDatePicker
+import com.calimuun.tasky.utils.OptionRow
+import com.calimuun.tasky.utils.TaskyDialogPopup
+import com.calimuun.tasky.utils.TaskyTheme
+import com.calimuun.tasky.utils.TimeDatePicker
 import com.calimuun.tasky.utils.AppDataStore
 import com.calimuun.tasky.viewmodel.RoutineViewModel
 import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
