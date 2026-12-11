@@ -35,10 +35,6 @@ android {
 		targetCompatibility = JavaVersion.VERSION_11
 	}
 
-	viewBinding {
-		enable = true
-	}
-
 	buildFeatures {
 		compose = true
 		buildConfig = true
@@ -50,13 +46,9 @@ dependencies {
 	implementation(libs.androidx.appcompat)
 	implementation(libs.material)
 	implementation(libs.androidx.activity)
-	implementation(libs.androidx.constraintlayout)
-	implementation(libs.androidx.recyclerview)
 	implementation(libs.androidx.room)
 	implementation(libs.androidx.room.ktx)
 	implementation(libs.androidx.lifecycle.viewmodel.ktx)
-	implementation(libs.androidx.lifecycle.livedata.ktx)
-	implementation(libs.androidx.fragment)
 	implementation(libs.androidx.splashscreen)
 	implementation(libs.androidx.datastore.preferences)
 	implementation(libs.konfetti.compose)
