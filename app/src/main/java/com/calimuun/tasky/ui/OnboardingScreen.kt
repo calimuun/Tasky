@@ -1,5 +1,16 @@
 package com.calimuun.tasky.ui
 
+import android.Manifest
+import android.app.Activity
+import android.app.AlarmManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,12 +37,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,23 +50,69 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.calimuun.tasky.R
 import com.calimuun.tasky.ui.utils.OptionRow
+import com.calimuun.tasky.ui.utils.TaskyDialogPopup
 import com.calimuun.tasky.ui.utils.TaskyTheme
 import kotlinx.coroutines.launch
 
 @Composable
 fun OnboardingScreen(
-	onOnboardingFinish: (String) -> Unit,
-	onRequestAlarmPermission: () -> Unit,
-	onRequestNotificationPermission: () -> Unit
+	onOnboardingFinish: (String) -> Unit
 ) {
+	val context = LocalContext.current
+	val coroutineScope = rememberCoroutineScope()
 	val pagerState = rememberPagerState(pageCount = { 5 })
 	val username = rememberTextFieldState()
-	val coroutineScope = rememberCoroutineScope()
+
+	val permissionAlreadyGrantedText = stringResource(R.string.permission_already_granted)
+	var showRationaleDialog by remember { mutableStateOf(false) }
+
+	val notificationPermissionLauncher = rememberLauncherForActivityResult(
+		contract = ActivityResultContracts.RequestPermission()
+	) { isGranted ->
+		if (isGranted) {
+			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+		}
+	}
+
+	val onRequestNotificationPermission = {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			when {
+				ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED -> {
+					Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+				}
+				(context as? Activity)?.let {
+					ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.POST_NOTIFICATIONS)
+				} == true -> {
+					showRationaleDialog = true
+				}
+				else -> {
+					notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+				}
+			}
+		} else {
+			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+		}
+	}
+
+	val onRequestAlarmPermission = {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+			if (!alarmManager.canScheduleExactAlarms()) {
+				val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+				context.startActivity(intent)
+			} else {
+				Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+			}
+		} else {
+			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+		}
+	}
 
 	Column(
 		modifier = Modifier
@@ -94,8 +149,8 @@ fun OnboardingScreen(
 				)
 
 				3 -> PermissionOnboardingPage(
-					onRequestNotificationPermission,
-					onRequestAlarmPermission
+					onRequestNotificationPermission = onRequestNotificationPermission,
+					onRequestAlarmPermission = onRequestAlarmPermission
 				)
 
 				4 -> FinalOnboardingPage(
@@ -136,6 +191,24 @@ fun OnboardingScreen(
 					)
 				}
 			}
+		}
+	}
+
+	if (showRationaleDialog) {
+		TaskyDialogPopup(
+			title = stringResource(R.string.notifications_permission),
+			positiveButtonText = stringResource(R.string.notifications_permission_rationale_positive),
+			positiveButtonAction = {
+				showRationaleDialog = false
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+					notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+				}
+			},
+			negativeButtonText = stringResource(R.string.notifications_permission_rationale_negative),
+			negativeButtonAction = { showRationaleDialog = false },
+			onDismissRequest = { showRationaleDialog = false }
+		) {
+			Text(text = stringResource(R.string.notifications_permission_rationale))
 		}
 	}
 }
@@ -263,9 +336,7 @@ fun FinalOnboardingPage(
 fun PreviewOnboarding() {
 	TaskyTheme {
 		OnboardingScreen(
-			onOnboardingFinish = {},
-			onRequestNotificationPermission = {},
-			onRequestAlarmPermission = {}
+			onOnboardingFinish = {}
 		)
 	}
 }

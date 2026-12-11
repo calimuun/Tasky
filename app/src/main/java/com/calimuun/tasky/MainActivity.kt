@@ -1,93 +1,172 @@
 package com.calimuun.tasky
 
 import android.os.Bundle
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
-import com.calimuun.tasky.databinding.ActivityMainBinding
+import com.calimuun.tasky.ui.MoreScreen
+import com.calimuun.tasky.ui.OnboardingScreen
+import com.calimuun.tasky.ui.RoutineScreen
+import com.calimuun.tasky.ui.TaskCompletedScreen
+import com.calimuun.tasky.ui.TaskScreen
+import com.calimuun.tasky.ui.utils.TaskyTheme
 import com.calimuun.tasky.utils.AppDataStore
-import com.google.android.material.color.DynamicColors
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
-/*
-* This defines the activity "Main" logic
-* Layout: activity_main.xml
-* */
-class MainActivity : AppCompatActivity() {
-	// lateinit var means that the variable will be initialized later
-	private lateinit var binding: ActivityMainBinding
+enum class MainTab { TASK, ROUTINE, MORE, COMPLETED_TASKS }
 
-	// lateinit var means that the variable will be initialized later
-	lateinit var greeting: String
-
+class MainActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
-		installSplashScreen() // install the splash screen (aka make the custom splash screen works)
+		installSplashScreen()
 		super.onCreate(savedInstanceState)
-		DynamicColors.applyToActivityIfAvailable(this) // apply Material 3's Dynamic Colors to this activity
-		binding = ActivityMainBinding.inflate(layoutInflater)
-		setContentView(binding.root)
 
-		val dataStore = AppDataStore(this)
-		val now = LocalTime.now()
+		setContent {
+			TaskyTheme {
+				MainApp()
+			}
+		}
+	}
+}
 
-		greeting =
-			if (now.hour >= 18) getString(R.string.good_night)
-			else if (now.hour >= 12) getString(R.string.good_afternoon)
-			else getString(R.string.good_morning)
+@Composable
+fun MainApp() {
+	val context = LocalContext.current
+	val dataStore = remember { AppDataStore(context) }
+	val coroutineScope = rememberCoroutineScope()
+	val userPlaceholder = stringResource(R.string.user_placeholder)
 
-		if (savedInstanceState == null) {
-			// the activity is being created for the first time, so check if it's the first time the user is using the app
-			lifecycleScope.launch {
-				val isFirstTime = dataStore.isFirstTime().first()
+	val isFirstTime by dataStore.isFirstTime().collectAsState(initial = null)
 
-				if (isFirstTime) {
-					changeFragment(OnboardingScreenFragment())
-				} else {
-					changeFragment(TaskFragment())
-
-					val username = dataStore.getUsername().first()
-					greeting += ", " + username.ifBlank { getString(R.string.user_placeholder) } + "!"
-					binding.textHeader.text = greeting
+	when (isFirstTime) {
+		null -> {}
+		true -> {
+			OnboardingScreen(
+				onOnboardingFinish = { username ->
+					coroutineScope.launch {
+						val realName = username.ifBlank { userPlaceholder }
+						dataStore.setUsername(realName)
+						dataStore.setFirstTime(false)
+					}
 				}
-			}
+			)
 		}
-
-		binding.navBar.setOnItemSelectedListener {
-			when (it.itemId) {
-				R.id.task_navbar -> changeFragment(TaskFragment())
-				R.id.routine_navbar -> changeFragment(RoutineFragment())
-				R.id.more_navbar -> changeFragment(MoreFragment())
-			}
-			true
+		false -> {
+			MainContent(dataStore = dataStore)
 		}
 	}
+}
 
-	fun setUIVisibility(isVisible: Boolean) {
-		binding.navBar.visibility = if (isVisible) View.VISIBLE else View.GONE
-		binding.textHeader.visibility = if (isVisible) View.VISIBLE else View.GONE
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainContent(dataStore: AppDataStore) {
+	var currentTab by remember { mutableStateOf(MainTab.TASK) }
+
+	val username by dataStore.getUsername().collectAsState(initial = "")
+	val goodNightText = stringResource(R.string.good_night)
+	val goodAfternoonText = stringResource(R.string.good_afternoon)
+	val goodMorningText = stringResource(R.string.good_morning)
+	val userPlaceholder = stringResource(R.string.user_placeholder)
+
+	val greetingText = remember(username) {
+		val now = LocalTime.now()
+		val baseGreeting = when {
+			now.hour >= 18 -> goodNightText
+			now.hour >= 12 -> goodAfternoonText
+			else -> goodMorningText
+		}
+		val nameToShow = username.ifBlank { userPlaceholder }
+		"$baseGreeting, $nameToShow!"
 	}
 
-	fun setGreetingText(text: String) {
-		greeting += text
-		binding.textHeader.text = greeting
-	}
+	Scaffold(
+		topBar = {
+			TopAppBar(
+				title = {
+					Text(
+						text = greetingText,
+						style = MaterialTheme.typography.headlineLarge
+					)
+				}
+			)
+		},
+		bottomBar = {
+			NavigationBar {
+				NavigationBarItem(
+					selected = currentTab == MainTab.TASK,
+					onClick = { currentTab = MainTab.TASK },
+					icon = {
+						Icon(
+							painter = painterResource(R.drawable.ic_task),
+							contentDescription = stringResource(R.string.task_title)
+						)
+					},
+					label = { Text(stringResource(R.string.task_title)) }
+				)
 
-	fun changeUsernameFromGreeting(username: String) {
-		val commaIndex = greeting.indexOfFirst { it == ',' } + 1
-		greeting = greeting.substring(0, commaIndex)
-		greeting += " ${username.ifBlank { getString(R.string.user_placeholder) }}!"
+				NavigationBarItem(
+					selected = currentTab == MainTab.ROUTINE,
+					onClick = { currentTab = MainTab.ROUTINE },
+					icon = {
+						Icon(
+							painter = painterResource(R.drawable.ic_routine),
+							contentDescription = stringResource(R.string.routine_title)
+						)
+					},
+					label = { Text(stringResource(R.string.routine_title)) }
+				)
 
-		greeting = greeting.replace(getString(R.string.user_placeholder), username)
-		binding.textHeader.text = greeting
-	}
-
-	private fun changeFragment(newFragment: Fragment) {
-		supportFragmentManager.beginTransaction()
-			.replace(R.id.fragment_container, newFragment)
-			.commit()
+				NavigationBarItem(
+					selected = currentTab == MainTab.MORE || currentTab == MainTab.COMPLETED_TASKS,
+					onClick = { currentTab = MainTab.MORE },
+					icon = {
+						Icon(
+							painter = painterResource(R.drawable.ic_more),
+							contentDescription = stringResource(R.string.more_title)
+						)
+					},
+					label = { Text(stringResource(R.string.more_title)) }
+				)
+			}
+		}
+	) { innerPadding ->
+		Box(
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(innerPadding)
+		) {
+			when (currentTab) {
+				MainTab.TASK -> TaskScreen()
+				MainTab.ROUTINE -> RoutineScreen()
+				MainTab.MORE -> MoreScreen(
+					goToCompletedTasksFragment = {
+						currentTab = MainTab.COMPLETED_TASKS
+					}
+				)
+				MainTab.COMPLETED_TASKS -> TaskCompletedScreen()
+			}
+		}
 	}
 }
