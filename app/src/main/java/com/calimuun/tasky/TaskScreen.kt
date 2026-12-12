@@ -40,12 +40,15 @@ import com.calimuun.tasky.ui.EmptyWarning
 import com.calimuun.tasky.ui.TaskRoutineCard
 import com.calimuun.tasky.utils.AlarmScheduler
 import com.calimuun.tasky.utils.formatTaskDateTime
+import com.calimuun.tasky.utils.isDelayed
+import com.calimuun.tasky.utils.rememberCurrentDateTime
 import com.calimuun.tasky.viewmodel.TaskViewModel
 import com.calimuun.tasky.viewmodel.TaskViewModelFactory
 import nl.dionsegijn.konfetti.compose.KonfettiView
 import nl.dionsegijn.konfetti.compose.rememberKonfettiState
 import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.emitter.Emitter
+import nl.dionsegijn.konfetti.core.models.Shape
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -73,13 +76,15 @@ fun TaskScreen(
 			damping = 0.9f,
 			spread = 360,
 			colors = listOf(0x5248cf, 0x1b155b, 0x03002d, 0x958dfd),
-			emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(100)
+			emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(100),
+			shapes = listOf(Shape.Polygon.STAR)
 		)
 	}
 	val konfettiState = rememberKonfettiState()
 	var showBottomSheet by remember { mutableStateOf(false) }
 	var showEditBottomSheet by remember { mutableStateOf(false) }
 	var taskToEdit: TaskEntity? by remember { mutableStateOf(null) }
+	val currentDateTime = rememberCurrentDateTime()
 
 	val lazyListState = rememberLazyListState()
 	var isFabVisible by remember { mutableStateOf(true) }
@@ -164,11 +169,20 @@ fun TaskScreen(
 					val dateText = remember(task.date, task.time) {
 						formatTaskDateTime(task.date, task.time)
 					}
+					val isDelayed = remember(task, currentDateTime) {
+						task.isDelayed(currentDateTime)
+					}
+
 
 					TaskRoutineCard(
 						title = task.title,
 						description = task.description,
 						date = dateText,
+						cardColor =
+							if (!isDelayed)
+								MaterialTheme.colorScheme.surfaceContainer
+							else
+								MaterialTheme.colorScheme.errorContainer,
 						onClick = {
 							showEditBottomSheet = true
 							taskToEdit = task

@@ -39,12 +39,15 @@ import com.calimuun.tasky.ui.EmptyWarning
 import com.calimuun.tasky.ui.TaskRoutineCard
 import com.calimuun.tasky.utils.AlarmScheduler
 import com.calimuun.tasky.utils.formatTaskDateTime
+import com.calimuun.tasky.utils.isDelayed
+import com.calimuun.tasky.utils.rememberCurrentDateTime
 import com.calimuun.tasky.viewmodel.RoutineViewModel
 import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
 import nl.dionsegijn.konfetti.compose.KonfettiView
 import nl.dionsegijn.konfetti.compose.rememberKonfettiState
 import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.emitter.Emitter
+import nl.dionsegijn.konfetti.core.models.Shape
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
@@ -69,13 +72,15 @@ fun RoutineScreen(
 			damping = 0.9f,
 			spread = 360,
 			colors = listOf(0x5248cf, 0x1b155b, 0x03002d, 0x958dfd),
-			emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(100)
+			emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(100),
+			shapes = listOf(Shape.Polygon.STAR)
 		)
 	}
 	val konfettiState = rememberKonfettiState()
 	var showBottomSheet by remember { mutableStateOf(false) }
 	var showEditBottomSheet by remember { mutableStateOf(false) }
 	var routineToEdit: RoutineEntity? by remember { mutableStateOf(null) }
+	val currentDateTime = rememberCurrentDateTime()
 
 	val lazyListState = rememberLazyListState()
 	var isFabVisible by remember { mutableStateOf(true) }
@@ -146,15 +151,24 @@ fun RoutineScreen(
 					val dateText = remember(routine.date, routine.time) {
 						formatTaskDateTime(routine.date, routine.time)
 					}
+					val isDelayed = remember(routine, currentDateTime) {
+						routine.isDelayed(currentDateTime)
+					}
 
 					TaskRoutineCard(
 						title = routine.title,
 						description = routine.description,
 						date = dateText,
+						isEnabled = isDelayed,
 						onClick = {
 							showEditBottomSheet = true
 							routineToEdit = routine
 						},
+						cardColor =
+							if (!isDelayed)
+								MaterialTheme.colorScheme.surfaceContainer
+							else
+								MaterialTheme.colorScheme.errorContainer,
 						onCheckedChange = {
 							val today = LocalDate.now()
 							val routinesForToday = routines.filter { it.date <= today }

@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,6 +31,8 @@ fun TaskRoutineCard(
 	description: String?,
 	date: String?,
 	isChecked: Boolean = false,
+	isEnabled: Boolean = true,
+	cardColor: Color = MaterialTheme.colorScheme.surfaceContainer,
 	onClick: () -> Unit,
 	onCheckedChange: () -> Unit
 ) {
@@ -39,7 +42,7 @@ fun TaskRoutineCard(
 			.wrapContentHeight(),
 		shape = RoundedCornerShape(20.dp),
 		colors = CardDefaults.cardColors(
-			containerColor = MaterialTheme.colorScheme.surfaceContainer
+			containerColor = cardColor
 		)
 	) {
 		Row(
@@ -85,6 +88,7 @@ fun TaskRoutineCard(
 			}
 
 			Checkbox(
+				enabled = isEnabled,
 				checked = isChecked,
 				onCheckedChange = { onCheckedChange() }
 			)
@@ -100,6 +104,7 @@ private fun PreviewCard() {
 			title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
 			description = "Lorem ipsum dolor sit amet",
 			date = "01/01/1970 09:00",
+			cardColor = MaterialTheme.colorScheme.surfaceContainer,
 			onClick = {},
 			onCheckedChange = {}
 		)
