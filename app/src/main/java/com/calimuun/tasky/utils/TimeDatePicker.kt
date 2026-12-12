@@ -124,9 +124,9 @@ object TimeDatePicker {
 
 	private object DateSelectablePointForward : SelectableDates {
 		override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-			val startOfTodayUtc = LocalDate.now(ZoneOffset.UTC)
-				.atStartOfDay()
-				.toInstant(ZoneOffset.UTC)
+			val startOfTodayUtc = LocalDate.now()
+				.atStartOfDay(ZoneOffset.UTC)
+				.toInstant()
 				.toEpochMilli()
 
 			return utcTimeMillis >= startOfTodayUtc
